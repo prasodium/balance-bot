@@ -89,23 +89,23 @@ By default the PID balances and the CNN learns to improve on it. To make the CNN
 
 ## Results so far
 
-300 simulated robots, each a little different. "Within" is how close to their spot 9 out of 10 of the balancing robots stayed.
+How many of 300 simulated robots, each a little different, stayed balanced. A robot lying on its bumper doesn't count. "Within" is how close to their spot 9 out of 10 of the balancing robots stayed.
 
 | Test, with bumpers | PID | CNN |
 |---|---|---|
-| Stand still for 10 s | 100%, within 5 cm | 100%, within 27 cm |
-| Get up from a bumper | 100%, within 5 cm | 100%, within 19 cm |
-| Recover from a 0.2 m/s knock | 100%, within 6 cm | 100%, within 22 cm |
-| Recover from a 0.4 m/s knock | 84%, within 27 cm | 100%, within 23 cm |
-| Drive at 0.25 m/s | 99%, within 10 cm | 99%, within 7 cm |
+| Stand still for 10 s | 300, within 5 cm | 300, within 27 cm |
+| Get up from a bumper | 300, within 5 cm | 300, within 19 cm |
+| Recover from a 0.2 m/s knock | 300, within 6 cm | 300, within 22 cm |
+| Recover from a 0.4 m/s knock | 224, within 9 cm | 292, within 21 cm |
+| Drive at 0.25 m/s | 289, within 10 cm | 293, within 5 cm |
 
 | Test, without bumpers | PID | CNN |
 |---|---|---|
-| Stand still for 10 s | 100%, within 5 cm | 100%, within 29 cm |
-| Let go while leaning 6 degrees | 100%, within 4 cm | 100%, within 20 cm |
-| Recover from a 0.2 m/s knock | 100%, within 7 cm | 100%, within 21 cm |
-| Recover from a 0.4 m/s knock | 100%, within 8 cm | 88%, within 21 cm |
-| Drive at 0.25 m/s | 100%, within 18 cm | 92%, within 3 cm |
+| Stand still for 10 s | 300, within 5 cm | 300, within 29 cm |
+| Let go while leaning 6 degrees | 300, within 4 cm | 300, within 20 cm |
+| Recover from a 0.2 m/s knock | 300, within 7 cm | 299, within 21 cm |
+| Recover from a 0.4 m/s knock | 300, within 8 cm | 263, within 21 cm |
+| Drive at 0.25 m/s | 300, within 18 cm | 277, within 3 cm |
 
 With bumpers, the CNN recovers better from hard knocks. The PID stands stiller, and is more reliable without bumpers. The firmware compiles for the ESP32-S3, but it hasn't run on a real robot.
 
