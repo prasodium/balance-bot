@@ -127,7 +127,7 @@
  "steps": [
   {
    "title": "Set the converter to 5 V",
-   "note": "Do this before it touches any other board.\nPut the charged cells in the holder, matching + and -.\nHolder red (+) to IN+, holder black (-) to IN-.\nMeter on OUT+ and OUT-. Turn the small screw until it reads 5.0 V.\nTake the cells out again and undo the wires.",
+   "note": "Do this before it touches any other board.\nKeep the cells out while you connect wires. Holder red (+) to IN+, holder black (-) to IN-. Cover the joints and the bare end of the middle wire.\nMeter on OUT+ and OUT-.\nPut the charged cells in last, matching + and -.\nTurn the small screw until it reads 5.0 V.\nTake the cells out first, then undo the wires.",
    "show": [
     "converter"
    ]
@@ -323,7 +323,7 @@
   },
   {
    "title": "Slide the board in",
-   "note": "From the front, with its ends in the slots, like a drawer.\nBring the holder's three wires down at the front, and the motor wires down behind the board through the lower floor's opening.\nTwo M2 screws go through the board's own corner holes and cut their own thread. Stop when snug.",
+   "note": "From the front, with its ends in the slots, like a drawer.\nBring the holder's three wires down at the front, and the motor wires down behind the board through the lower floor's opening.\nThe holder's wires are live whenever cells are in, even switched off. Sleeve them in heat-shrink tube and tie them clear of every screw end and edge.\nTwo M2 screws go through the board's own corner holes and cut their own thread. Stop when snug.",
    "moves": [
     {
      "add": "pcb",
@@ -630,7 +630,7 @@
   },
   {
    "title": "Set the balance point",
-   "note": "Switched off, hold it so that the wheels just touch the table. It should stand straight with almost no push.\nIf it wants to fall forward, slide the battery holder back a little, or the other way round.\nIt can move about 4 mm each way. Then tighten its screw and the clamp.",
+   "note": "Switched off, hold it so that the wheels just touch the table. It should stand straight with almost no push.\nIf it wants to fall forward, slide the battery holder back a little, or the other way round.\nIt can move about 4 mm each way. Mark where it stands.\nTake off the clamp and take both cells out. Only then tighten the holder's screw, and put tape over its head. Never put a tool between the cells.\nPut the cells and clamp back.",
    "show": [
     "holder"
    ]
@@ -656,7 +656,7 @@
   },
   {
    "title": "Check it before the first run",
-   "note": "Lean it each way: a bumper should touch at about {bumpers.catch_angle as angle}.\nTurn the wheels by hand. Nothing may rub.\nSwitch on. If anything gets hot or smells, switch off and take the cells out.\nSwitch off whenever USB is plugged in.\nIt needs its program before it can balance.\nCharge the cells in the charger, and don't leave them unattended.",
+   "note": "Lean it each way: a bumper should touch at about {bumpers.catch_angle as angle}.\nTurn the wheels by hand. Nothing may rub.\nSwitch on. If anything gets hot or smells, switch off and take the cells out.\nSwitch off whenever USB is plugged in.\nIt needs its program before it can balance.\nCharge the cells in the charger, and don't leave them unattended.\nIf it falls over or gets stuck, press Stop at once. The motors can stay at full power and get hot.\nAfter a hard fall, take the cells out. Never use or charge one that is dented, torn, hot or swollen.",
    "show": [
     "bumpers"
    ]

@@ -40,6 +40,8 @@ Stopped, hold the robot where it just balances and press **Set balance point**, 
 2. Stand it on the floor, press **Start** and hold it upright. It starts by itself after about a second.
 3. Keep a hand near it. **Stop** or a short press of its button cuts the motors.
 
+**If it falls over or gets stuck, press Stop at once.** The floor or a bumper can stop it before 40 degrees. The motors then stay at full power and can get hot enough to burn you or soften the plastic.
+
 It's meant to cut the motors when it leans past 40 degrees, when it's picked up, when the battery is low, or when the motion sensor stops answering. Test each of these yourself before you rely on it.
 
 ## 6. Tune it

@@ -20,10 +20,11 @@ This is the **Build it** tab of the 3D design, written out. The tab shows a pict
 ### 1. Set the converter to 5 V
 
 - Do this before it touches any other board.
-- Put the charged cells in the holder, matching + and -.
-- Holder red (+) to IN+, holder black (-) to IN-.
-- Meter on OUT+ and OUT-. Turn the small screw until it reads 5.0 V.
-- Take the cells out again and undo the wires.
+- Keep the cells out while you connect wires. Holder red (+) to IN+, holder black (-) to IN-. Cover the joints and the bare end of the middle wire.
+- Meter on OUT+ and OUT-.
+- Put the charged cells in last, matching + and -.
+- Turn the small screw until it reads 5.0 V.
+- Take the cells out first, then undo the wires.
 
 ### 2. Solder on the two pin sockets
 
@@ -103,6 +104,7 @@ This is the **Build it** tab of the 3D design, written out. The tab shows a pict
 
 - From the front, with its ends in the slots, like a drawer.
 - Bring the holder's three wires down at the front, and the motor wires down behind the board through the lower floor's opening.
+- The holder's wires are live whenever cells are in, even switched off. Sleeve them in heat-shrink tube and tie them clear of every screw end and edge.
 - Two M2 screws go through the board's own corner holes and cut their own thread. Stop when snug.
 
 ### 14. Plug in the ESP32
@@ -174,7 +176,9 @@ This is the **Build it** tab of the 3D design, written out. The tab shows a pict
 
 - Switched off, hold it so that the wheels just touch the table. It should stand straight with almost no push.
 - If it wants to fall forward, slide the battery holder back a little, or the other way round.
-- It can move about 4 mm each way. Then tighten its screw and the clamp.
+- It can move about 4 mm each way. Mark where it stands.
+- Take off the clamp and take both cells out. Only then tighten the holder's screw, and put tape over its head. Never put a tool between the cells.
+- Put the cells and clamp back.
 
 ### 26. Fit the bumpers for training
 
@@ -189,6 +193,8 @@ This is the **Build it** tab of the 3D design, written out. The tab shows a pict
 - Switch off whenever USB is plugged in.
 - It needs its program before it can balance.
 - Charge the cells in the charger, and don't leave them unattended.
+- If it falls over or gets stuck, press Stop at once. The motors can stay at full power and get hot.
+- After a hard fall, take the cells out. Never use or charge one that is dented, torn, hot or swollen.
 
 ### 28. Take the bumpers off after training
 
