@@ -11,7 +11,20 @@ The live design, with 3D view, building steps and tests: https://claude.ai/artif
 | `source/` | The design's own source files, as text |
 | `pictures/` | Pictures |
 
-These files are a copy of version 1798292063-9615, but with the normal 42 mm wheel. That version also has a large drum drawn on each wheel by hand, which was left out here. When the design changes, they need exporting again, and `simulator/robot.json` needs its new weight.
+These files are a copy of version 1798292264-1079. When the design changes, they need exporting again, and `simulator/robot.json` needs its new weight.
+
+## Print settings
+
+PETG, one of each part, laid flat as the files are.
+
+| Part | Walls | Infill |
+|---|---|---|
+| Frame | 5 | 20% |
+| Base plate | 6 | 30% |
+| Face plate | 4 | 100% |
+| Goggles | 4 | 40% |
+| Battery clamp | 5 | 40% |
+| Training bumpers | 5 | 40% |
 
 ## Strength estimates
 
