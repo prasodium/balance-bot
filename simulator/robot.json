@@ -2,11 +2,11 @@
   "_help": "Everything the simulator knows about your robot. When it is built, weigh and measure it and correct these figures. x is forward, y is left, z is up from the floor, in mm. COUNTS_PER_TURN and the wheel size are also in firmware/lib/brain/settings.h.",
   "body": {
     "_help": "the whole robot with its bumpers, without its wheels. Estimated from the 3D design",
-    "mass_g": 411.0, "balance_point_mm": [-0.6, 0.2, 58.5], "inertia_g_mm2": [756684, 825460, 441698]
+    "mass_g": 432.0, "balance_point_mm": [-0.2, 0.2, 57.7], "inertia_g_mm2": [793208, 867015, 474753]
   },
   "body_without_bumpers": {
     "_help": "the same with the bumpers taken off",
-    "mass_g": 356.0, "balance_point_mm": [-0.7, 0.3, 65.9], "inertia_g_mm2": [586636, 613307, 347786]
+    "mass_g": 375.0, "balance_point_mm": [-0.2, 0.3, 65.1], "inertia_g_mm2": [619119, 648243, 376821]
   },
   "bumpers": {"fitted": true, "reach": 55, "touch_angle_deg": 12, "tip_radius": 4, "half_width": 36},
   "imu_mm": [-10, 0, 41],
