@@ -51,8 +51,9 @@ def compile_brain():
 def load():
     lib = ctypes.CDLL(compile_brain()); P, I = ctypes.c_void_p, ctypes.c_int
     for name, args in dict(brains_free=[P], brains_start=[P, I, ctypes.c_float], brains_sense=[P, I] + [F] * 5, brains_seen=[P, I, F], brains_act=[P, I, F, F, F],
-                           brains_ask=[P, I, F, F], brains_mode=[P, I, I], brains_gains=[P, I, F], brains_look=[P, I, F], brain_defaults=[F]).items():
+                           brains_ask=[P, I, F, F], brains_mode=[P, I, I], brains_arm=[P, I, I], brains_gains=[P, I, F], brains_look=[P, I, F], brain_defaults=[F]).items():
         getattr(lib, name).argtypes = args; getattr(lib, name).restype = None
+    lib.brain_stuck.argtypes = [P]; lib.brain_stuck.restype = I
     lib.brain_size.restype = I; lib.brains_new.argtypes = [I]; lib.brains_new.restype = P; lib.brain_cnn.argtypes = [F]; lib.brain_cnn.restype = ctypes.c_float
     for n in ("brain_dt", "brain_wheel_radius", "brain_counts"): getattr(lib, n).restype = ctypes.c_float
     return lib
@@ -83,6 +84,8 @@ class Brains:
         for i in np.atleast_1d(idx): self.lib.brains_start(self.b, int(i), float(zero[i]))
 
     def ask(self, drive=0.0, turn=0.0): d, t = arr(drive, self.n), arr(turn, self.n); self.lib.brains_ask(self.b, self.n, ptr(d), ptr(t))
+    def arm(self, on): self.lib.brains_arm(self.b, self.n, int(on))
+    def stuck(self): return bool(self.lib.brain_stuck(self.b))      # the first robot's
     def sense(self, raw): v = [arr(x, self.n) for x in raw]; self.lib.brains_sense(self.b, self.n, *map(ptr, v))
     def seen(self): self.lib.brains_seen(self.b, self.n, ptr(self.see)); return self.see
 

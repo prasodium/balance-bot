@@ -19,9 +19,14 @@ constexpr float TURN_GAIN = 6.0f;         // how hard it holds its direction
 constexpr float TURN_LIMIT = 0.30f;       // the most of the motor's power that turning may use
 
 // When to cut the motors
-constexpr float STOP_TILT = 0.70f;        // rad (40 degrees): it has fallen
+constexpr float STOP_TILT = 0.50f;        // rad (29 degrees): it has fallen
 constexpr float STOP_SPEED = 0.90f;       // m/s for STOP_TIME: it was probably picked up
 constexpr float STOP_TIME = 0.30f;        // s
+// Stuck: a wheel gets a lot of power but barely turns, so its motor would get hot.
+// The motors then stay off until someone presses Stop and Start again.
+constexpr float STUCK_POWER = 0.50f;      // share of the motor's power
+constexpr float STUCK_SPEED = 0.03f;      // m/s at the wheel
+constexpr float STUCK_TIME = 1.0f;        // s
 constexpr float START_TILT = 0.26f;       // rad (15 degrees): it starts again only when held this upright...
 constexpr float START_TIME = 0.80f;       // s ...and this long without moving
 

@@ -16,6 +16,7 @@ void brain_init(Brain &b) {
 void brain_reset(Brain &b) {
   b.running = false; b.fresh = true; b.timer = 0;
   b.trim = b.command = b.goal_speed = 0;
+  b.wheel_left = b.wheel_right = b.stuck_left = b.stuck_right = 0;
   memset(b.hist, 0, sizeof b.hist);
 }
 
@@ -37,8 +38,11 @@ void brain_sense(Brain &b, const Readings &r) {
   if (b.fresh) {
     b.home = rolled; b.home_heading = ahead;
     b.pos = b.speed = b.goal_pos = b.goal_speed = b.goal_heading = 0; b.trim = 0;
+    b.last_left = r.enc_left; b.last_right = r.enc_right;
     b.fresh = false;
   }
+  b.wheel_left += SPEED_SMOOTH * ((r.enc_left - b.last_left) * k * WHEEL_RADIUS / DT - b.wheel_left); b.last_left = r.enc_left;
+  b.wheel_right += SPEED_SMOOTH * ((r.enc_right - b.last_right) * k * WHEEL_RADIUS / DT - b.wheel_right); b.last_right = r.enc_right;
   float pos = rolled - b.home;
   b.speed += SPEED_SMOOTH * ((pos - b.pos) / DT - b.speed);
   b.pos = pos;
@@ -78,20 +82,31 @@ float brain_mix(const Brain &b, float cnn) { return limit(CNN_BASE * pid(b) + CN
 
 float brain_think(const Brain &b) { return b.mode == MODE_CNN ? brain_mix(b, cnn_forward(b.hist)) : pid(b); }
 
-// 3. Share it between the wheels, and cut the motors when it has fallen or was picked up
+// Counts up while a wheel is blocked and down while it isn't, so short jerks don't hide a blocked wheel
+static bool blocked(float &timer, float power, float speed) {
+  bool now = fabsf(power) > STUCK_POWER && fabsf(speed) < STUCK_SPEED;
+  timer = now ? timer + DT : (timer > DT ? timer - DT : 0);
+  return timer > STUCK_TIME;
+}
+
+// 3. Share it between the wheels, and cut the motors when it has fallen, is stuck or was picked up
 Motors brain_act(Brain &b, float command) {
   bool upright = fabsf(b.tilt) < START_TILT && fabsf(b.rate) < 0.5f;
   if (b.running) {
     b.timer = fabsf(b.speed) > STOP_SPEED ? b.timer + DT : 0;
     if (!b.armed || fabsf(b.tilt) > STOP_TILT || b.timer > STOP_TIME) { b.running = false; b.timer = 0; }
   } else {
-    b.timer = b.armed && upright ? b.timer + DT : 0;
+    if (!b.armed) b.stuck = false;
+    b.timer = b.armed && !b.stuck && upright ? b.timer + DT : 0;
     if (b.timer > START_TIME) { brain_reset(b); b.running = true; }     // the next reading becomes its new spot
   }
   if (!b.running || b.fresh) { b.command = 0; return {0, 0}; }
   b.command = limit(command, 1);
   float t = limit(TURN_GAIN * (b.goal_heading - b.heading), TURN_LIMIT);
-  return {limit(b.command - t, 1), limit(b.command + t, 1)};
+  Motors m = {limit(b.command - t, 1), limit(b.command + t, 1)};
+  bool l = blocked(b.stuck_left, m.left, b.wheel_left), r = blocked(b.stuck_right, m.right, b.wheel_right);
+  if (l || r) { b.stuck = true; b.running = false; b.timer = b.command = 0; return {0, 0}; }
+  return m;
 }
 
 Motors brain_step(Brain &b, const Readings &r) {

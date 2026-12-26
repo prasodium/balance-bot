@@ -1,6 +1,6 @@
 # 3D design
 
-> **Draft: don't print yet.** The strength estimates for ordinary falls now pass, but the sizes of several boards are still estimates, so holes may not line up. Measure yours first (see [docs/match-your-robot.md](../docs/match-your-robot.md)). The safety check found that the batteries have no fuse and that the motors can stay on after a fall. Neither is changed yet. Have someone qualified check the design before you use it.
+> **Draft: don't print yet.** The strength estimates for ordinary falls now pass, but the sizes of several boards are still estimates, so holes may not line up. Measure yours first (see [docs/match-your-robot.md](../docs/match-your-robot.md)). Two battery fuses and an automatic motor cutoff are now included, but nobody has built or tested them. Have someone qualified check the design before you use it.
 
 The live design, with 3D view, building steps and tests: https://claude.ai/artifact/2vArvksj3PrHPGjsEa8Tik (only its owner can open it unless it's shared).
 
@@ -11,7 +11,7 @@ The live design, with 3D view, building steps and tests: https://claude.ai/artif
 | `source/` | The design's own source files, as text |
 | `pictures/` | Pictures |
 
-These files are a copy of version 1798290363-b755. When the design changes, they need exporting again, and `simulator/robot.json` needs its new weight.
+These files are a copy of version 1798292063-9615, but with the normal 42 mm wheel. That version also has a large drum drawn on each wheel by hand, which was left out here. When the design changes, they need exporting again, and `simulator/robot.json` needs its new weight.
 
 ## Strength estimates
 

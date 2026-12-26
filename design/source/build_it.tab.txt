@@ -77,7 +77,7 @@
   },
   {
    "name": "Small cable ties, 2.5 mm wide",
-   "count": 6
+   "count": 8
   },
   {
    "name": "Heat-shrink tube, 2 to 5 mm"
@@ -126,8 +126,17 @@
  ],
  "steps": [
   {
+   "title": "Put a fuse in two of the holder's wires",
+   "note": "Do this first, with no cells in the holder.\n3 A fuse: in the red (+) wire, as close to the holder as you can.\n0.5 A fuse: in the middle wire, which starts at the metal link that joins the two cells.\nHold each fuse's leg with pliers while you solder, so its body stays cool.\nCover each fuse and its joints with heat-shrink tube. Mark which is which.\nMeter on beep: each fuse must beep from end to end.\nNever replace one with plain wire or a bigger fuse. If one blows, take the cells out and find out why.",
+   "show": [
+    "holder",
+    "fuse_main",
+    "fuse_middle"
+   ]
+  },
+  {
    "title": "Set the converter to 5 V",
-   "note": "Do this before it touches any other board.\nKeep the cells out while you connect wires. Holder red (+) to IN+, holder black (-) to IN-. Cover the joints and the bare end of the middle wire.\nMeter on OUT+ and OUT-.\nPut the charged cells in last, matching + and -.\nTurn the small screw until it reads 5.0 V.\nTake the cells out first, then undo the wires.",
+   "note": "Do this before it touches any other board.\nKeep the cells out while you connect wires. Holder red (+), after its fuse, to IN+, holder black (-) to IN-. Cover the joints and the bare end of the middle wire.\nMeter on OUT+ and OUT-.\nPut the charged cells in last, matching + and -.\nTurn the small screw until it reads 5.0 V.\nTake the cells out first, then undo the wires.",
    "show": [
     "converter"
    ]
@@ -193,7 +202,7 @@
   },
   {
    "title": "Fit the protection board",
-   "note": "Stick it flat at the front with foam tape. Nothing metal may touch its back.\nLeave the cells out.\nHolder red (+) to B+, holder black (-) to B-.\nThe metal link that joins the two cells to BM.\nCover every joint.",
+   "note": "Stick it flat at the front with foam tape. Nothing metal may touch its back.\nLeave the cells out.\nHolder red (+), after its 3 A fuse, to B+. Holder black (-) to B-.\nThe middle wire, after its 0.5 A fuse, to BM.\nCover every joint.",
    "moves": [
     {
      "add": "protection",
@@ -305,7 +314,7 @@
   },
   {
    "title": "Screw the battery holder on top",
-   "note": "One flat-head screw from inside the holder. Its head must sit below the cells, with no sharp edge.\nLeave it just loose enough to slide. You set the balance with it later.",
+   "note": "One flat-head screw from inside the holder. Its head must sit below the cells, with no sharp edge.\nLeave it just loose enough to slide. You set the balance with it later.\nTie both fuses under the front rib of the upper floor, with cable ties through its front openings. Keep the wire between holder and fuse short.",
    "moves": [
     {
      "add": "holder",
@@ -318,12 +327,22 @@
      "from": "+z",
      "by": "screw",
      "with": "hex_key"
+    },
+    {
+     "add": "fuse_main",
+     "on": "body",
+     "from": "-y"
+    },
+    {
+     "add": "fuse_middle",
+     "on": "body",
+     "from": "-y"
     }
    ]
   },
   {
    "title": "Slide the board in",
-   "note": "From the front, with its ends in the slots, like a drawer.\nBring the holder's three wires down at the front, and the motor wires down behind the board through the lower floor's opening.\nThe holder's wires are live whenever cells are in, even switched off. Sleeve them in heat-shrink tube and tie them clear of every screw end and edge.\nTwo M2 screws go through the board's own corner holes and cut their own thread. Stop when snug.",
+   "note": "From the front, with its ends in the slots, like a drawer.\nBring the holder's three wires down at the front, and the motor wires down behind the board through the lower floor's opening.\nThe holder's wires are live whenever cells are in, even switched off, and the fuses only protect the part after them. Sleeve them in heat-shrink tube and tie them clear of every screw end and edge.\nTwo M2 screws go through the board's own corner holes and cut their own thread. Stop when snug.",
    "moves": [
     {
      "add": "pcb",
@@ -656,7 +675,7 @@
   },
   {
    "title": "Check it before the first run",
-   "note": "Lean it each way: a bumper should touch at about {bumpers.catch_angle as angle}.\nTurn the wheels by hand. Nothing may rub.\nSwitch on. If anything gets hot or smells, switch off and take the cells out.\nSwitch off whenever USB is plugged in.\nIt needs its program before it can balance.\nCharge the cells in the charger, and don't leave them unattended.\nIf it falls over or gets stuck, press Stop at once. The motors can stay at full power and get hot.\nAfter a hard fall, take the cells out. Never use or charge one that is dented, torn, hot or swollen.",
+   "note": "Lean it each way: a bumper should touch at about {bumpers.catch_angle as angle}.\nTurn the wheels by hand. Nothing may rub.\nSwitch on. If anything gets hot or smells, switch off and take the cells out.\nSwitch off whenever USB is plugged in.\nIt needs its program before it can balance.\nCharge the cells in the charger, and don't leave them unattended.\nThe program is meant to cut the motors after about a second if a wheel is blocked. Test that first. If it falls or gets stuck and they keep pushing, press Stop at once, since they get hot.\nAfter a hard fall, take the cells out. Never use or charge one that is dented, torn, hot or swollen.",
    "show": [
     "bumpers"
    ]

@@ -9,7 +9,7 @@ import robot
 from robot import DT, SUB
 
 MAX_VOLTS = 6.0          # the program never gives the motors more than this on average
-FALL = math.radians(40)  # past this it can't get up by itself
+FALL = 0.50              # rad. The same as STOP_TILT in settings.h: past this the motors are off
 
 
 class Sim:

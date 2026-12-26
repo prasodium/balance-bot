@@ -14,6 +14,8 @@
 | Single-sided perfboard, 5 x 7 cm | 1 | Used whole, not cut |
 | 18650 cell, same type, from a known brand | 2 | About 8.4 V when full |
 | Holder for two 18650 cells side by side | 1 | |
+| **3 A slow-blow fuse** with wire ends, 125 V | 1 | In the holder's red wire. For example Littelfuse 0473003, 7.1 mm long |
+| **0.5 A slow-blow fuse** with wire ends, 125 V | 1 | In the holder's middle wire. For example Littelfuse 0473.500 |
 | 2S protection board | 1 | |
 | Buck converter, set to 5.0 V | 1 | |
 | Switch, push button, round addressable light | 1 each | |
