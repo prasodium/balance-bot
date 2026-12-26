@@ -1,0 +1,17 @@
+partdown 3
+part "Battery protection board" {
+  material "FR4 with parts" (density: 1900 kg/m3)
+  mass 3 g
+  color "#1f6b45"
+  bought
+  designation "2S lithium protection board, 7.4 V, 3 A or more"
+  param length = 36 mm in 25..36 mm "Length (not confirmed)"
+  param width = 16 mm in 10..16 mm "Width (not confirmed)"
+  // Origin in the middle of its flat side, parts toward +Y
+  sketch board_plan on xz { board = rect(length, width, corner: 0.6 mm) }
+  board = extrude(board_plan, 1.2 mm, down: true)
+  sketch chip_plan on xz(-1.2 mm) { chips = repeat(rect(5 mm, 4 mm), at: row(from: [-12 mm, 1 mm], to: [12 mm, 1 mm], count: 4)) }
+  chips = extrude(chip_plan, 1.5 mm, down: true)
+  color chips "#2a2c2f"
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

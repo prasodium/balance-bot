@@ -1,0 +1,44 @@
+partdown 3
+part "Battery clamp" {
+  material "PETG"
+  color "#ffc21a"
+  made by print(walls: 5, infill: 40)
+  or made by print(process: "SLS"), material "PA12"
+  or made by print(process: "MJF"), material "PA12"
+  use body = part("frame.part")
+
+  param stack_h = 21 mm in 18..25 mm "Height from holder's bottom to cell tops"
+  param width = 20 mm in 14..20.5 mm "Width"
+  let foot_z = body.rail_top
+  let under_z = body.floor_z + stack_h + 0.3 mm
+  let wrap = 4 mm
+  let gap = 0.3 mm
+  // why: more plastic outside the screw, where the leg would split first
+  let leg_x = body.half_x + 2.5 mm
+  // why: the screw runs down the whole leg, so its head pulls on the bar. It stands in a shallow seat, with no thin walls beside it
+  let head_z = body.z0 + 0.3 mm + 30 mm
+  // A shallow round seat keeps the head centered
+  let seat = 0.4 mm
+  let top_z = head_z + seat
+
+  // Front view: an arch with a hook at the left and a leg for the screw at the right
+  sketch arch_plan on xz(width / 2 - body.clamp_shift) {
+    whole = polygon([[-body.half_x - gap - wrap, body.floor_z + 0.3 mm], [leg_x, body.floor_z + 0.3 mm], [leg_x, top_z], [-body.half_x - gap - wrap, top_z]], corner: [1.5 mm, 0, 1.5 mm, 7 mm])
+    inside = polygon([[-body.half_x + 2 mm, foot_z - 20 mm], [body.in_x, foot_z - 20 mm], [body.in_x, under_z], [-body.half_x + 2 mm, under_z]], corner: [0, 0, 4 mm, 6 mm])
+    rails = rect(body.half_x + gap, 20 mm, center: [-(body.half_x + gap) / 2, foot_z - 10 mm]) + rect(60 mm, 20 mm, center: [30 mm, foot_z - 10 mm])
+    tongue = rect(2.3 mm + gap + 1 mm, 2.6 mm, center: [-body.half_x - gap + (2.3 mm + gap - 1 mm) / 2, body.hook_z], corner: 0.5 mm)
+    outline = whole - inside - rails + tongue
+  }
+  arch = extrude(arch_plan, width, down: true)
+  screw_hole = hole(arch.top.near([body.rail_x, body.clamp_shift, top_z]), at: [body.rail_x, body.clamp_shift], d: 3.4 mm, counterbore_d: 6 mm, counterbore_depth: seat)
+
+  // Pointed windows between the cells, which print without support
+  sketch window_plan on xy(top_z + 1 mm) {
+    window = polygon([[-7 mm, 0], [-3.5 mm, -3.5 mm], [3.5 mm, -3.5 mm], [7 mm, 0], [3.5 mm, 3.5 mm], [-3.5 mm, 3.5 mm]], corner: 1 mm)
+    windows = repeat(window, at: row(from: [-11 mm, body.clamp_shift], to: [9 mm, body.clamp_shift], count: 2))
+  }
+  windows = cut(window_plan)
+
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(arch.back, at: [0, 0])
+}

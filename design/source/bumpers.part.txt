@@ -1,0 +1,53 @@
+partdown 3
+part "Training bumpers" {
+  material "PETG"
+  color "#ffc21a"
+  made by print(walls: 5, infill: 40)
+  or made by print(process: "SLS"), material "PA12"
+  or made by print(process: "MJF"), material "PA12"
+  use body = part("frame.part")
+  use keel = part("keel.part")
+  use wheel = part("wheel.part")
+
+  // One removable piece under the base plate, the same front and back so the balance point stays put.
+  // The origin is on the wheel axle, in the middle of the robot
+  param catch_angle = 12 deg in 10..20 deg "Lean at which a bumper touches the floor"
+  param reach = 55 mm in 40..66 mm "How far each bumper reaches from the axle"
+  param plate_t = 5.8 mm in 4..6 mm "Plate thickness"
+  param half_w = 36 mm in 30..38 mm "Half width"
+  param tip_r = 4 mm in 3..5 mm "Tip radius"
+
+  let tip_z = (tip_r - wheel.d / 2 + reach * sin(catch_angle)) / cos(catch_angle)
+  let under = keel.low - plate_t
+  let lip_y = 20.8 mm
+
+  // Side view: a flat plate and an arm each way. A low lip front and back keeps it from sliding on the base plate
+  sketch side_plan on yz(-half_w) {
+    half = polygon([[-1 mm, keel.low], [lip_y, keel.low], [lip_y, keel.low + 4.4 mm], [27 mm, keel.low + 4.4 mm], [reach, tip_z + tip_r - 0.2 mm], [reach, tip_z - tip_r + 0.2 mm], [19 mm, under], [-1 mm, under]])
+    tip = circle(r: tip_r, center: [reach, tip_z])
+    side = half + tip
+    outline = side + mirror(side, across: y)
+  }
+  bow = extrude(side_plan, half_w * 2)
+
+  // Openings that lighten it
+  let win_in = 29 mm
+  let win_out = reach - 11 mm
+  let win_mid = (win_in + win_out) / 2
+  sketch window_plan on xy(20 mm) {
+    window = polygon([[half_w - 7 mm, win_mid], [half_w - 7 mm - win_out + win_mid, win_out], [8 mm + win_out - win_mid, win_out], [8 mm, win_mid], [8 mm + win_out - win_mid, win_in], [half_w - 7 mm - win_out + win_mid, win_in]], corner: 1.5 mm)
+    pair = window + mirror(window, across: y)
+    middle = polygon([[-18 mm, 0], [-10 mm, -8 mm], [10 mm, -8 mm], [18 mm, 0], [10 mm, 8 mm], [-10 mm, 8 mm]], corner: 1.5 mm)
+    windows = pair + mirror(pair, across: x) + middle
+  }
+  windows = cut(window_plan, depth: 45 mm)
+
+  // Shallow pockets over the heads of the base plate's own two screws, either way round, and two sunk screws that hold this piece.
+  // why: at opposite corners, so each end is held and the piece stays balanced
+  sketch head_plan on xy(keel.low + 1 mm) { heads = circle(d: 7.5 mm, center: [body.clamp_x, body.clamp_y]) + circle(d: 7.5 mm, center: [-body.clamp_x, body.clamp_y]) + circle(d: 7.5 mm, center: [body.clamp_x, -body.clamp_y]) + circle(d: 7.5 mm, center: [-body.clamp_x, -body.clamp_y]) }
+  head_pockets = cut(head_plan, depth: 2.6 mm)
+  mount_holes = hole(bow.bottom.near([0, 0, under]), at: [[keel.mount_x, keel.mount_y], [-keel.mount_x, -keel.mount_y]], d: 3.4 mm, countersink_d: 6.4 mm)
+
+  frame print_bed = place(bow.left, at: [0, 0])
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

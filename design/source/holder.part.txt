@@ -1,0 +1,22 @@
+partdown 3
+part "Battery holder for 2 x 18650" {
+  material "FR4 with parts" (density: 1900 kg/m3)
+  mass 22 g
+  color "#3a3d42"
+  bought
+  designation "Battery holder, 2 x 18650 side by side, 2S"
+  param length = 77 mm in 74..80 mm "Length (not confirmed)"
+  use body = part("frame.part")
+  let width = body.holder_w
+  param height = 19 mm in 14..21 mm "Wall height (not confirmed)"
+  param cell_gap = 20 mm in 19..22 mm "Distance between the cells (not confirmed)"
+  // Tray with a trough for each cell. Origin under the middle
+  sketch box_plan on xy { outline = rect(length, width, corner: 1 mm) }
+  box = extrude(box_plan, height)
+  sketch trough_plan on yz { troughs = circle(d: 19 mm, center: [cell_gap / 2, 11 mm]) + circle(d: 19 mm, center: [-cell_gap / 2, 11 mm]) + rect(18 mm, 20 mm, center: [cell_gap / 2, 21 mm]) + rect(18 mm, 20 mm, center: [-cell_gap / 2, 21 mm]) }
+  troughs = cut(trough_plan, depth: 71 mm, both: true)
+  // Two screw holes between the cells
+  screw_holes = hole(box.top, at: [[-body.holder_hole, 0], [body.holder_hole, 0]], d: 3.2 mm, counterbore_d: 6.4 mm, counterbore_depth: height - 0.8 mm)
+  frame screws = axis(screw_holes, at: box.bottom)
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

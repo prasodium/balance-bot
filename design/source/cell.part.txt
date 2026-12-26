@@ -1,0 +1,13 @@
+partdown 3
+part "18650 cell" {
+  material "FR4 with parts" (density: 1900 kg/m3)
+  mass 46 g
+  color "#3f8fd2"
+  bought
+  designation "18650 lithium-ion cell, unprotected flat top"
+  // Lies along X
+  sketch cell_plan on yz { cell = circle(d: 18.5 mm) }
+  cell = extrude(cell_plan, 65 mm, both: true)
+  rim = fillet(edges(cell.left + cell.right, cell.sides), 0.8 mm)
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

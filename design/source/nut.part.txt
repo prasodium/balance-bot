@@ -1,0 +1,12 @@
+partdown 3
+part "Nut" {
+  material "304 stainless"
+  color "#c3c7cc"
+  bought
+  designation "M{size:mm} hex nut"
+  param size = 3 mm in 2..4 mm "Thread size"
+  // Hex nut, sitting on its origin
+  sketch nut_plan on xy { outline = ngon(6, across: size * 11 / 6) - circle(d: size) }
+  nut = extrude(nut_plan, size * 0.8)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

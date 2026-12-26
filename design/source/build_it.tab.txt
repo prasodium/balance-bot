@@ -1,0 +1,672 @@
+{
+ "title": "Build it",
+ "about": "Print six parts, wire one board, 14 screws",
+ "show": "build",
+ "format": "4.159",
+ "inputs": [
+  "motor_screws.size = 3 mm",
+  "board_screws.size = 2 mm",
+  "10 deg <= bumpers.catch_angle <= 16 deg",
+  "50 mm <= body.bay_h <= 60 mm"
+ ],
+ "buy": [
+  {
+   "name": "{material} filament, white",
+   "parts": [
+    "frame.part"
+   ],
+   "note": "About {parts.mass as mass}, for: {parts}",
+   "inputs": [
+    "material = PETG or PLA"
+   ]
+  },
+  {
+   "name": "{material} filament, teal",
+   "parts": [
+    "keel.part",
+    "mask.part"
+   ],
+   "note": "About {parts.mass as mass}, for: {parts}",
+   "inputs": [
+    "material = PETG or PLA"
+   ]
+  },
+  {
+   "name": "{material} filament, yellow",
+   "parts": [
+    "goggles.part",
+    "clamp.part",
+    "bumpers.part"
+   ],
+   "note": "About {parts.mass as mass}, for: {parts}",
+   "inputs": [
+    "material = PETG or PLA"
+   ]
+  },
+  {
+   "name": "Female pin socket strip, 2.54 mm pitch, 8.5 mm tall",
+   "count": 2,
+   "note": "Cut to the length of your ESP32's pin rows."
+  },
+  {
+   "name": "Resistors: 1k, 2k, 33k and 100k",
+   "count": 1,
+   "note": "One of each, 1/4 W. A mixed pack is fine."
+  },
+  {
+   "name": "0.1 uF ceramic capacitor",
+   "count": 2,
+   "note": "One across each motor's two power wires."
+  },
+  {
+   "name": "Thin stranded wire, 28 AWG, several colors",
+   "note": "For all the signals."
+  },
+  {
+   "name": "Stranded wire, 22 AWG, red and black",
+   "note": "For the battery and motor power."
+  },
+  {
+   "name": "6-wire lead for each motor's plug",
+   "count": 2,
+   "note": "Often comes with the motor. Check that it fits its plug."
+  },
+  {
+   "name": "Double-sided foam tape, 1 mm thick",
+   "note": "Holds the protection board and the motion sensor's far edge."
+  },
+  {
+   "name": "Small cable ties, 2.5 mm wide",
+   "count": 6
+  },
+  {
+   "name": "Heat-shrink tube, 2 to 5 mm"
+  },
+  {
+   "name": "Rosin-core solder, 0.8 mm"
+  },
+  {
+   "name": "Masking tape"
+  },
+  {
+   "name": "Hot glue stick",
+   "count": 1,
+   "note": "Holds the round light."
+  },
+  {
+   "name": "18650 charger, 2 slots",
+   "count": 1,
+   "note": "The cells are charged out of the robot."
+  },
+  {
+   "name": "USB-C data cable",
+   "count": 1,
+   "note": "To load the program."
+  }
+ ],
+ "tools": [
+  "Hex key or screwdriver for your M3 screws",
+  "Small screwdriver for M2 screws",
+  "Needle-nose pliers",
+  "Soldering iron",
+  "Hot glue gun",
+  "Multimeter",
+  "Flush cutters",
+  "Wire strippers",
+  "Calipers or ruler"
+ ],
+ "before": [
+  {
+   "title": "Measure your real boards first",
+   "note": "Shops sell slightly different versions, so measure before you print:\nESP32 board: {esp32.length as length} x {esp32.width as length}, pin rows {esp32.row_gap as length} apart.\nCorner holes of the perfboard: {body.pcb_hole_x as length} x {body.pcb_hole_y as length} apart.\nDisplay holes: {mask.oled_x as length} x {mask.oled_z as length} apart.\nBattery holder: {holder.length as length} x {holder.width as length}.\nIf one differs, change that size in the model or ask for it, then print."
+  }
+ ],
+ "flexible": [
+  "button"
+ ],
+ "steps": [
+  {
+   "title": "Set the converter to 5 V",
+   "note": "Do this before it touches any other board.\nPut the charged cells in the holder, matching + and -.\nHolder red (+) to IN+, holder black (-) to IN-.\nMeter on OUT+ and OUT-. Turn the small screw until it reads 5.0 V.\nTake the cells out again and undo the wires.",
+   "show": [
+    "converter"
+   ]
+  },
+  {
+   "title": "Solder on the two pin sockets",
+   "note": "The copper pads are underneath only. Every part goes on the plain side and is soldered below.\nPlug the sockets onto the ESP32 first, so they stand straight and at the right spacing.\nSolder one pin at each end, check, then do the rest.\nPull the ESP32 off and keep it aside.",
+   "moves": [
+    {
+     "on": "pcb",
+     "up": "+z"
+    }
+   ],
+   "do": {
+    "tool": "soldering_iron",
+    "on": "pcb.sockets"
+   }
+  },
+  {
+   "title": "Fit the motion sensor in the middle",
+   "note": "Its pins hold one edge, soldered underneath. Foam tape or a glued spacer holds the other.\nIts edges must sit square to the board, and it must not rock, since it feels the lean.",
+   "moves": [
+    {
+     "add": "imu",
+     "on": "pcb",
+     "from": "+z"
+    }
+   ],
+   "solder": {
+    "parts": [
+     "imu"
+    ],
+    "on": "pcb"
+   }
+  },
+  {
+   "title": "Solder the driver, converter and capacitor",
+   "note": "Motor driver on the right, converter on the left.\nThe capacitor lies flat at the front. Its striped leg is minus.\nClip all legs under the board to less than {body.pcb_z - body.top - 0.5 mm as length}.",
+   "moves": [
+    {
+     "add": [
+      "driver",
+      "converter"
+     ],
+     "on": "pcb",
+     "from": "+z"
+    },
+    {
+     "add": "capacitor",
+     "on": "pcb",
+     "from": "+z"
+    }
+   ],
+   "solder": {
+    "parts": [
+     "driver",
+     "converter",
+     "capacitor"
+    ],
+    "on": "pcb",
+    "trim": true
+   }
+  },
+  {
+   "title": "Fit the protection board",
+   "note": "Stick it flat at the front with foam tape. Nothing metal may touch its back.\nLeave the cells out.\nHolder red (+) to B+, holder black (-) to B-.\nThe metal link that joins the two cells to BM.\nCover every joint.",
+   "moves": [
+    {
+     "add": "protection",
+     "on": "pcb",
+     "from": "+z"
+    }
+   ]
+  },
+  {
+   "title": "Wire the power under the board",
+   "note": "BAT+ (from the switch, later): to converter IN+, driver VM and capacitor +.\nGND: P-, converter IN- and OUT-, driver GND, capacitor -, ESP32 GND. All joined.\nConverter OUT+ to ESP32 5V.\nESP32 3V3 to driver VCC and motion sensor VCC. Sensor GND to GND.\nUse the thick wire for BAT+ and GND.",
+   "do": {
+    "tool": "soldering_iron",
+    "on": "pcb.board.bottom"
+   }
+  },
+  {
+   "title": "Wire the signals under the board",
+   "note": "ESP32 pin to driver: 4 PWMA, 5 AIN1, 6 AIN2, 7 PWMB, 15 BIN1, 16 BIN2, 17 STBY.\nESP32 pin to motion sensor: 8 SDA, 9 SCL, 10 INT.\nBattery level: 100k from BAT+ to pin 1, 33k from pin 1 to GND.\nGo by the numbers printed on your board. The program must use the same ones.",
+   "do": {
+    "tool": "soldering_iron",
+    "on": "pcb.board.bottom"
+   }
+  },
+  {
+   "title": "Add wires for the motors and the face",
+   "note": "Bring all wires up to the top side, about 15 cm long.\nGo by the labels on the motor's own board, never by wire color.\nRight motor: M1 to AO1, M2 to AO2. Left motor: M1 to BO1, M2 to BO2.\nVCC to 3V3, never 5V. GND to GND.\nRight C1 and C2 to pins 40 and 41. Left C1 and C2 to 18 and 21.\nAlso leave tails for the display, distance sensor, switch, button and light.",
+   "do": {
+    "tool": "soldering_iron",
+    "on": "pcb.board.bottom"
+   }
+  },
+  {
+   "title": "Test the board without the ESP32",
+   "note": "Meter on beep: BAT+, 5V and 3V3 must not beep to GND.\nCells in, and P+ to BAT+ for a moment.\nThe ESP32 socket must read 5.0 V between 5V and GND, with the right sign.\nIf P+ and P- read 0 V, touch P- to B- for a second to wake the protection board.\nIf anything else is wrong, disconnect and fix it first.\nTake the cells out.",
+   "show": [
+    "pcb"
+   ]
+  },
+  {
+   "title": "Put the nuts in the frame",
+   "note": "Two in the hex pockets of the lower floor. One under the upper floor's right rail, and one in the track in its middle.\nHold each with a little tape or a dab of glue.",
+   "moves": [
+    {
+     "on": "body",
+     "up": "+z"
+    },
+    {
+     "add": "motor_nuts",
+     "on": "body",
+     "from": "-y",
+     "slide": [
+      0,
+      0,
+      "10 mm"
+     ]
+    },
+    {
+     "add": "clamp_nut",
+     "on": "body",
+     "from": "-y",
+     "slide": [
+      0,
+      0,
+      "-16 mm"
+     ]
+    },
+    {
+     "add": "holder_nut",
+     "on": "body",
+     "from": "-y",
+     "slide": [
+      0,
+      0,
+      "-6 mm"
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Hide two nuts in the base plate",
+   "note": "Slide one into each side tunnel and press it into its hex pocket, with a drop of glue around its edge.\nThey stay there for good. The training bumpers screw into them.",
+   "moves": [
+    {
+     "on": "keel",
+     "up": "+z"
+    },
+    {
+     "add": "bumper_nuts[0]",
+     "on": "keel",
+     "from": "+x",
+     "slide": [
+      0,
+      0,
+      "3 mm"
+     ]
+    },
+    {
+     "add": "bumper_nuts[1]",
+     "on": "keel",
+     "from": "-x",
+     "slide": [
+      0,
+      0,
+      "3 mm"
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Screw the battery holder on top",
+   "note": "One flat-head screw from inside the holder. Its head must sit below the cells, with no sharp edge.\nLeave it just loose enough to slide. You set the balance with it later.",
+   "moves": [
+    {
+     "add": "holder",
+     "on": "body",
+     "from": "+z"
+    },
+    {
+     "add": "holder_screw",
+     "on": "holder",
+     "from": "+z",
+     "by": "screw",
+     "with": "hex_key"
+    }
+   ]
+  },
+  {
+   "title": "Slide the board in",
+   "note": "From the front, with its ends in the slots, like a drawer.\nBring the holder's three wires down at the front, and the motor wires down behind the board through the lower floor's opening.\nTwo M2 screws go through the board's own corner holes and cut their own thread. Stop when snug.",
+   "moves": [
+    {
+     "add": "pcb",
+     "on": "body",
+     "from": "-y"
+    },
+    {
+     "add": "board_screws",
+     "on": "pcb",
+     "from": "+z",
+     "by": "screw",
+     "with": "screwdriver"
+    }
+   ]
+  },
+  {
+   "title": "Plug in the ESP32",
+   "note": "Slide it in through the side window, above its sockets, with the USB ports to the right seen from the front.\nCheck that every pin is in its own hole before you press.",
+   "moves": [
+    {
+     "add": "esp32",
+     "on": "pcb",
+     "from": "+x",
+     "by": "press",
+     "with": "hand"
+    }
+   ]
+  },
+  {
+   "title": "Push the wheels onto the motors",
+   "note": "Hold the brass gearbox, not the encoder.\nLine up the flat of the shaft.\nLeave a 3 mm gap between wheel and gearbox.\nSolder a 0.1 uF capacitor across each motor's two power tabs.",
+   "moves": [
+    {
+     "add": "wheel[0]",
+     "on": "motor[0]",
+     "from": "+x",
+     "by": "press",
+     "with": "hand"
+    },
+    {
+     "add": "wheel[1]",
+     "on": "motor[1]",
+     "from": "-x",
+     "by": "press",
+     "with": "hand"
+    }
+   ]
+  },
+  {
+   "title": "Lay the motors in the keel",
+   "note": "The encoder boards point to the back, through the opening.\nThe black discs spin, so they mustn't touch each other or any wire.",
+   "moves": [
+    {
+     "on": "keel",
+     "up": "+z"
+    },
+    {
+     "add": [
+      "motor[0]",
+      "motor[1]"
+     ],
+     "on": "keel",
+     "from": "+z"
+    }
+   ]
+  },
+  {
+   "title": "Join the keel to the frame",
+   "note": "Plug each motor into its own lead first, and keep the wires clear of the discs.\nHold the keel under the frame, a little too far forward, then push it back until its hook catches.\nTighten the two long screws a little at a time. Stop when the motors can't twist.",
+   "moves": [
+    {
+     "add": "keel",
+     "on": "body",
+     "from": "-z",
+     "slide": [
+      0,
+      "-7 mm",
+      0
+     ]
+    },
+    {
+     "add": "motor_screws",
+     "on": "keel",
+     "from": "-z",
+     "by": "screw",
+     "with": "hex_key"
+    }
+   ]
+  },
+  {
+   "title": "Fit the sensor and goggles to the face",
+   "note": "Unsolder the sensor's bent pins first, or solder the wires straight to them.\nSensor from behind, goggles from the front.\nTwo long M2 screws, at opposite corners, go through both. Nuts at the back.",
+   "moves": [
+    {
+     "add": "sensor",
+     "on": "mask",
+     "from": "+y"
+    },
+    {
+     "add": "goggles",
+     "on": "mask",
+     "from": "-y"
+    },
+    {
+     "add": "sensor_screws",
+     "on": "goggles",
+     "from": "-y",
+     "by": "screw",
+     "with": "screwdriver"
+    },
+    {
+     "add": "sensor_nuts",
+     "on": "sensor",
+     "from": "+y"
+    }
+   ]
+  },
+  {
+   "title": "Fit the display to the face",
+   "note": "Tighten gently, since the glass cracks easily.",
+   "moves": [
+    {
+     "add": "oled",
+     "on": "mask",
+     "from": "+y"
+    },
+    {
+     "add": "display_screws",
+     "on": "mask",
+     "from": "-y",
+     "by": "screw",
+     "with": "screwdriver"
+    },
+    {
+     "add": "display_nuts",
+     "on": "oled",
+     "from": "+y"
+    }
+   ]
+  },
+  {
+   "title": "Add the switch, button and light",
+   "note": "The switch clicks in from the front.\nTake the button's nut off, push it in from the front and put the nut on behind.\nGlue the light behind its hole, facing out.",
+   "moves": [
+    {
+     "add": "switch",
+     "on": "mask",
+     "from": "-y",
+     "by": "snap"
+    },
+    {
+     "add": "button",
+     "on": "mask",
+     "from": "-y"
+    },
+    {
+     "add": "light",
+     "on": "mask",
+     "from": "+y",
+     "glue": true
+    }
+   ]
+  },
+  {
+   "title": "Wire the display and sensor",
+   "note": "Solder straight to the pins.\nDisplay: GND, VCC to 3V3, D0 to 12, D1 to 11, RES to 14, DC to 13, CS to 42.\nSensor: VCC to 5V, GND, Trig to 2.\nEcho gives 5 V, so: Echo to 1k, 1k to pin 39, and 2k from pin 39 to GND.",
+   "wires": [
+    {
+     "color": [
+      "black",
+      "red",
+      "yellow",
+      "green",
+      "blue",
+      "white",
+      "orange"
+     ],
+     "d": "0.7 mm",
+     "ends": "solder",
+     "from": [
+      "pcb"
+     ],
+     "to": [
+      "oled"
+     ]
+    },
+    {
+     "color": [
+      "red",
+      "yellow",
+      "green",
+      "black"
+     ],
+     "d": "0.8 mm",
+     "ends": "solder",
+     "from": [
+      "pcb"
+     ],
+     "to": [
+      "sensor"
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Wire the switch, button and light",
+   "note": "Switch: P+ to one tab, BAT+ to the other. Cover both tabs.\nButton: pin 47 and GND.\nLight: 5V, GND and DIN to pin 38.",
+   "wires": [
+    {
+     "color": [
+      "red"
+     ],
+     "d": "1.2 mm",
+     "ends": "solder",
+     "from": [
+      "pcb"
+     ],
+     "to": [
+      "switch"
+     ]
+    },
+    {
+     "color": [
+      "white",
+      "black"
+     ],
+     "d": "0.8 mm",
+     "ends": "solder",
+     "from": [
+      "pcb"
+     ],
+     "to": [
+      "button"
+     ]
+    },
+    {
+     "color": [
+      "red",
+      "black",
+      "green"
+     ],
+     "d": "0.8 mm",
+     "ends": "solder",
+     "from": [
+      "pcb"
+     ],
+     "to": [
+      "light"
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Screw on the face",
+   "note": "Drop a nut into the slot in each upper arm.\nPush the two pegs into the lower arms, tuck the wires in, clear of the wheels, then put in the two screws.",
+   "moves": [
+    {
+     "add": "face_nuts",
+     "on": "body",
+     "from": "+z",
+     "up": "+z"
+    },
+    {
+     "add": "mask",
+     "on": "body",
+     "from": "-y"
+    },
+    {
+     "add": "face_screws",
+     "on": "mask",
+     "from": "-y",
+     "by": "screw",
+     "with": "hex_key"
+    }
+   ]
+  },
+  {
+   "title": "Put in the cells and the clamp",
+   "note": "Switch off. Use two matching, fully charged cells with undamaged wrap.\nMatch + and - to the holder's marks.\nSet the clamp down just in front of the back ears, with its hook in the back end of the left groove.\nSlide it forward over the cells, then put in its one long screw.",
+   "moves": [
+    {
+     "add": "cell",
+     "on": "holder",
+     "from": "+z"
+    },
+    {
+     "add": "clamp",
+     "on": "body",
+     "from": "+z",
+     "slide": [
+      0,
+      "34 mm",
+      0
+     ]
+    },
+    {
+     "add": "clamp_screw",
+     "on": "clamp",
+     "from": "+z",
+     "by": "screw",
+     "with": "hex_key"
+    }
+   ]
+  },
+  {
+   "title": "Set the balance point",
+   "note": "Switched off, hold it so that the wheels just touch the table. It should stand straight with almost no push.\nIf it wants to fall forward, slide the battery holder back a little, or the other way round.\nIt can move about 4 mm each way. Then tighten its screw and the clamp.",
+   "show": [
+    "holder"
+   ]
+  },
+  {
+   "title": "Fit the bumpers for training",
+   "note": "Switched off. Set the bumpers against the underside, with the two sunk holes over the nuts.\nTwo flat-head screws hold them. Their heads must end flush.",
+   "moves": [
+    {
+     "add": "bumpers",
+     "on": "keel",
+     "from": "-z",
+     "up": "-z"
+    },
+    {
+     "add": "bumper_screws",
+     "on": "bumpers",
+     "from": "-z",
+     "by": "screw",
+     "with": "hex_key"
+    }
+   ]
+  },
+  {
+   "title": "Check it before the first run",
+   "note": "Lean it each way: a bumper should touch at about {bumpers.catch_angle as angle}.\nTurn the wheels by hand. Nothing may rub.\nSwitch on. If anything gets hot or smells, switch off and take the cells out.\nSwitch off whenever USB is plugged in.\nIt needs its program before it can balance.\nCharge the cells in the charger, and don't leave them unattended.",
+   "show": [
+    "bumpers"
+   ]
+  },
+  {
+   "title": "Take the bumpers off after training",
+   "note": "Once it balances well, undo the two flat-head screws and lift the bumpers off.\nWithout them it can't catch itself or get up. It lands on its printed edges, and you stand it up again.\nKeep them for the next training.",
+   "show": [
+    "bumpers"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,32 @@
+// Every number you may want to change by hand. The simulator uses this same file.
+#pragma once
+
+constexpr float DT = 0.005f;              // seconds between steps: 200 times a second
+constexpr float WHEEL_RADIUS = 0.021f;    // m. Your 42 mm wheel
+constexpr float TRACK = 0.0986f;          // m between the middles of the two wheels
+constexpr float COUNTS_PER_TURN = 840.0f; // encoder counts for one turn of the wheel. MEASURE YOURS
+
+// Working out the tilt: the gyro does the fast part, the accelerometer slowly corrects it
+constexpr float ACC_TRUST = 0.004f;       // while balancing
+constexpr float ACC_TRUST_IDLE = 0.05f;   // while standing by
+constexpr float SPEED_SMOOTH = 0.15f;     // 1 = no smoothing of the wheel speed
+
+// Driving
+constexpr float MAX_SPEED = 0.40f;        // m/s
+constexpr float MAX_ACCEL = 0.60f;        // m/s each second
+constexpr float MAX_TURN = 2.0f;          // rad/s
+constexpr float TURN_GAIN = 6.0f;         // how hard it holds its direction
+constexpr float TURN_LIMIT = 0.30f;       // the most of the motor's power that turning may use
+
+// When to cut the motors
+constexpr float STOP_TILT = 0.70f;        // rad (40 degrees): it has fallen
+constexpr float STOP_SPEED = 0.90f;       // m/s for STOP_TIME: it was probably picked up
+constexpr float STOP_TIME = 0.30f;        // s
+constexpr float START_TILT = 0.26f;       // rad (15 degrees): it starts again only when held this upright...
+constexpr float START_TIME = 0.80f;       // s ...and this long without moving
+
+// The CNN
+// 1 = the PID balances and the CNN learns to improve on it. 0 = the CNN learns everything from nothing.
+// Train again after you change either number, or the gains.
+constexpr float CNN_BASE = 1.0f;
+constexpr float CNN_REACH = 0.5f;         // how much of the motor's power the CNN may add. Use 1 with CNN_BASE 0

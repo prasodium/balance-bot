@@ -1,0 +1,77 @@
+partdown 3
+part "Keel with bumpers" {
+  material "PETG"
+  color "#1f7a8c"
+  made by print(walls: 5, infill: 20)
+  or made by print(process: "SLS"), material "PA12"
+  or made by print(process: "MJF"), material "PA12"
+  use body = part("frame.part")
+  use motor = part("motor.part")
+  use wheel = part("wheel.part")
+
+  param floor_t = 4.5 mm in 3..7 mm "Thickness under the motors"
+  param play = 0.15 mm in 0..0.4 mm "Gap each side of a motor"
+
+  let half_x = body.low_x
+  let base = body.base
+  let low = -base - floor_t
+  // why: the motors stand 0.3 mm proud of this, so the screws squeeze them and not the walls
+  let high = base - 0.3 mm
+  let lip_t = 1.5 mm
+  let lip_h = base - 2.6 mm
+  let jaw = motor.body_h / 2 + play
+
+  // Side view: a plain block under the motors, no deeper than the frame above it
+  sketch side_plan on yz(-half_x) { block = rect(41 mm, high - low, center: [0, (high + low) / 2], corner: [0.9 mm, 0.9 mm, 0.3 mm, 0.3 mm]) }
+  bow = extrude(side_plan, half_x * 2)
+  // Ledges front and back that rest on the frame, so knocks don't press on the motors or the screws.
+  // why: 0.1 mm lower than the motors, so the motors are still squeezed
+  sketch ledge_plan on yz(-half_x) { ledges = rect(5.8 mm, 4 mm, center: [-16.9 mm, base - 2.1 mm]) + rect(7.8 mm, 4 mm, center: [15.9 mm, base - 2.1 mm]) }
+  ledge = extrude(ledge_plan, half_x * 2)
+
+  // Hook that catches the step on the frame's front edge
+  let hook_x = body.hook_x - 0.5 mm
+  let step_y = -body.half_y + 2 mm
+  let step_z = body.top - 2.6 mm
+  sketch hook_plan on yz(-hook_x) {
+    hook = polygon([[-19 mm, high - 4 mm], [-19 mm, high - 0.5 mm], [step_y - 0.2 mm, high - 0.5 mm], [step_y - 0.2 mm, step_z + 0.15 mm], [step_y + 2.4 mm, step_z + 0.15 mm], [step_y + 2.4 mm, body.top - 0.1 mm], [step_y - 3.4 mm, body.top - 0.1 mm], [step_y - 3.4 mm, high - 6 mm], [-19 mm, high - 8 mm]])
+  }
+  hook = extrude(hook_plan, hook_x * 2)
+
+  // Channel for both motors, open to the wheels above a low lip.
+  // why: the lip stands clear of the walls, so no crack starts in its corners
+  sketch channel_plan on yz(half_x + 1 mm) { channel = rect(jaw * 2, 40 mm, center: [0, 20 mm - base + lip_h], corner: 1.5 mm) + rect(2.6 mm, 20 mm, center: [1.3 mm - jaw, 10 mm - base], corner: [1.2 mm, 1.2 mm, 0, 0]) + rect(2.6 mm, 20 mm, center: [jaw - 1.3 mm, 10 mm - base], corner: [1.2 mm, 1.2 mm, 0, 0]) }
+  channel = cut(channel_plan, depth: half_x * 2 + 2 mm)
+  // Full depth between the lips, which stop each motor from pulling out
+  sketch bed_plan on yz(half_x - lip_t) { bed = rect(jaw * 2, base + 2 mm, center: [0, 1 mm - base / 2]) }
+  bed = cut(bed_plan, depth: (half_x - lip_t) * 2)
+
+  // Room in the middle for the encoder boards and magnet discs. It opens to the back, where the plugs pull out
+  let enc_x = half_x - lip_t - motor.gear_l - motor.can_l + motor.board_t + 0.7 mm
+  sketch encoder_plan on xy(high + 1 mm) { room = polygon([[-enc_x, -7.5 mm], [enc_x, -7.5 mm], [enc_x, 24 mm], [4 mm, 36 mm], [-4 mm, 36 mm], [-enc_x, 24 mm]], corner: 2 mm) }
+  encoder_room = cut(encoder_plan, depth: high + base + 2 mm)
+
+  let head_deep = 2 mm
+  // Two screws from below. With the hook they clamp the motors against the frame
+  clamp_holes = hole(bow.bottom.near([0, 0, low]), at: [[body.clamp_x, -body.clamp_y], [-body.clamp_x, -body.clamp_y]], d: 3.4 mm, counterbore_d: 6.4 mm, counterbore_depth: head_deep)
+
+  // Tunnels beside the motors that lighten the block. They run the way it prints
+  sketch tunnel_plan on yz(half_x + 1 mm) { tunnel = rect(7.5 mm, 7 mm, center: [-13.4 mm, -2.4 mm], corner: 2.5 mm) }
+  front_tunnel = cut(tunnel_plan, depth: half_x * 2 + 2 mm)
+  sketch side_tunnel_plan on yz(half_x + 1 mm) { tunnel = rect(8 mm, 7 mm, center: [13 mm, -2.4 mm], corner: 2 mm) }
+  right_tunnel = cut(side_tunnel_plan, depth: 13 mm)
+  left_tunnel = mirror(right_tunnel, across: yz)
+
+  // Two hidden nuts, one in each tunnel, for the removable training bumpers. Without them, only two small holes show
+  let mount_x = 30.5 mm
+  let mount_y = 13.2 mm
+  let nest_z = -7.1 mm
+  sketch mount_plan on xy(nest_z + 1 mm) { holes = circle(d: 3.4 mm, center: [mount_x, -mount_y]) + circle(d: 3.4 mm, center: [-mount_x, mount_y]) }
+  mount_holes = cut(mount_plan, depth: nest_z + 2 mm - low)
+  sketch nest_plan on xy(nest_z + 2.6 mm) { nests = repeat(ngon(6, across: 5.7 mm), at: [[mount_x, -mount_y], [-mount_x, mount_y]]) }
+  nests = cut(nest_plan, depth: 2.6 mm)
+
+  frame clamp_screws = axis(clamp_holes, at: bow.bottom.near([0, 0, low]))
+  frame print_bed = place(bow.left, at: [0, 0])
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

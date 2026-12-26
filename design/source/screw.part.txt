@@ -1,0 +1,18 @@
+partdown 3
+part "Screw" {
+  material "304 stainless"
+  color "#c3c7cc"
+  bought
+  designation "M{size:mm} x {length:mm} screw"
+  param size = 3 mm in 2..4 mm "Thread size"
+  param length = 16 mm in 4..30 mm "Length"
+  // Shank, pointing down from under the head. Drawn at the thread's root so it clears its nut
+  sketch shank_plan on xy { outline = circle(d: size * 0.98) }
+  shank = extrude(shank_plan, length, down: true)
+  // Round head with a hex socket
+  sketch head_plan on xy { outline = circle(d: size * 1.85) }
+  head = extrude(head_plan, size * 0.8)
+  soft = fillet(edges(head.top, head.sides), size * 0.25)
+  socket = hole(head.top, at: [0, 0], d: size * 0.75, depth: size * 0.45)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

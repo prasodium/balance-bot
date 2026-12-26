@@ -1,0 +1,34 @@
+partdown 3
+part "Goggles" {
+  material "PETG"
+  color "#ffc21a"
+  made by print(walls: 4, infill: 40)
+  or made by print(process: "SLS"), material "PA12"
+  or made by print(process: "MJF"), material "PA12"
+  use mask = part("mask.part")
+
+  param ring_h = 6.5 mm in 4..9 mm "How far the rings stand out"
+  param ring_d = 21 mm in 20..23 mm "Ring diameter"
+  let y0 = mask.back_y + mask.thick
+  let flange = 1.5 mm
+
+  // Thin plate held by the sensor's own two screws
+  sketch flange_plan on xz(y0) {
+    outline = rect(mask.sensor_x + 6 mm, mask.sensor_z + 5 mm, center: [0, mask.sensor_up], corner: 3 mm)
+  }
+  plate = extrude(flange_plan, flange)
+  // Rings stand out past the sensor's cans and take the knocks
+  sketch ring_plan on xz(y0) { rings = circle(d: ring_d, center: [-mask.can_gap / 2, mask.sensor_up]) + circle(d: ring_d, center: [mask.can_gap / 2, mask.sensor_up]) }
+  rings = extrude(ring_plan, ring_h)
+  sketch eye_plan on xz(y0 + ring_h) { eyes = circle(d: mask.can_d + 0.2 mm, center: [-mask.can_gap / 2, mask.sensor_up]) + circle(d: mask.can_d + 0.2 mm, center: [mask.can_gap / 2, mask.sensor_up]) }
+  eyes = cut(eye_plan)
+  ring_rim = chamfer(edges(rings.end, rings.sides), 0.8 mm)
+  sketch hole_plan on xz(y0 + ring_h) { holes = repeat(rect(mask.slack * 2 + 2.3 mm, 2.3 mm, corner: 1.1 mm), at: mask.sensor_screw_at) }
+  screw_holes = cut(hole_plan)
+  // Heads of the screws beside the rings
+  sketch head_plan on xz(y0 + ring_h) { heads = repeat(rect(mask.slack * 2 + 4.4 mm, 4.4 mm, corner: 2 mm), at: mask.sensor_screw_at) }
+  head_room = cut(head_plan, depth: ring_h - flange)
+
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(plate.start, at: [0, 0])
+}

@@ -1,0 +1,15 @@
+partdown 3
+part "RGB light" {
+  material "FR4 with parts" (density: 1900 kg/m3)
+  mass 1 g
+  color "#f4f4f0"
+  bought
+  designation "WS2812B RGB LED on 10 mm round board"
+  // Origin on the front of its little board, light toward -Y
+  sketch board_plan on xz { board = circle(d: 10 mm) }
+  board = extrude(board_plan, 1.2 mm, down: true)
+  sketch lamp_plan on xz { lamp = rect(4.8 mm, 4.8 mm, corner: 0.6 mm) }
+  lamp = extrude(lamp_plan, 1.6 mm)
+  color lamp "#fff2c4"
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

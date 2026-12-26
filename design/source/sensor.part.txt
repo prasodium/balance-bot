@@ -1,0 +1,32 @@
+partdown 3
+part "HC-SR04 distance sensor" {
+  material "FR4 with parts" (density: 1900 kg/m3)
+  mass 9 g
+  color "#2458a6"
+  bought
+  designation "HC-SR04 ultrasonic sensor"
+  use mask = part("mask.part")
+  param length = 45 mm in 44..46 mm "Board length"
+  param height = 20 mm in 19..21 mm "Board height"
+  param can_h = 12 mm in 11..13 mm "Can height (not confirmed)"
+  // Origin in the middle of the board's front, cans toward -Y
+  sketch board_plan on xz { outline = rect(length, height, corner: 0.6 mm) }
+  board = extrude(board_plan, 1.6 mm, down: true)
+  sketch can_plan on xz { cans = circle(d: 16 mm, center: [-mask.can_gap / 2, 0]) + circle(d: 16 mm, center: [mask.can_gap / 2, 0]) }
+  cans = extrude(can_plan, can_h)
+  color cans "#c3c7cc"
+  // Mesh fronts
+  sketch mesh_plan on xz(can_h) { mesh = circle(d: 12.5 mm, center: [-mask.can_gap / 2, 0]) + circle(d: 12.5 mm, center: [mask.can_gap / 2, 0]) }
+  mesh = cut(mesh_plan, depth: 0.8 mm)
+  color mesh "#55595e"
+  sketch crystal_plan on xz { crystal = rect(4 mm, 10 mm, corner: 1.5 mm) }
+  crystal = extrude(crystal_plan, 3.4 mm)
+  color crystal "#c3c7cc"
+  sketch chip_plan on xz(-1.6 mm) { chips = rect(6 mm, 9 mm, center: [-13 mm, 0]) + rect(6 mm, 9 mm, center: [0, 0]) + rect(6 mm, 9 mm, center: [13 mm, 0]) }
+  chips = extrude(chip_plan, 1.4 mm, down: true)
+  color chips "#2a2c2f"
+  screw_holes = hole(board.back, at: grid(center: [0, 0], count: [2, 2], step: [mask.sensor_x, mask.sensor_z]), d: 2.2 mm)
+  frame nut_a = place(board.back, at: [mask.sensor_x / 2, mask.sensor_z / 2])
+  frame nut_b = place(board.back, at: [-mask.sensor_x / 2, -mask.sensor_z / 2])
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

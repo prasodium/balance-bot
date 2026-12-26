@@ -1,0 +1,507 @@
+{
+ "title": "Try it",
+ "about": "Watch it learn to balance, then drive it. A simple controller stands in for the CNN",
+ "show": "world",
+ "format": "4.159",
+ "physics": 8,
+ "result": "simulated",
+ "place": "living_room",
+ "materials": {
+  "Rubber and plastic": {
+   "like": "rubber"
+  }
+ },
+ "joints": {
+  "wheel_right": {
+   "sound": "motor"
+  },
+  "wheel_left": {
+   "sound": "motor"
+  }
+ },
+ "props": {
+  "screen": {
+   "on": "oled",
+   "at": [
+    0,
+    "-1.65 mm",
+    "-1 mm"
+   ],
+   "turn": [
+    "90 deg",
+    0,
+    0
+   ],
+   "shapes": [
+    {
+     "box": [
+      "23 mm",
+      "12.6 mm",
+      "0.2 mm"
+     ],
+     "color": "#0b1020",
+     "ink": "#7fe3ff",
+     "ghost": true
+    }
+   ]
+  }
+ },
+ "camera": {
+  "from": [
+   "40 deg",
+   "10 deg"
+  ],
+  "at": [
+   0,
+   "-30 mm",
+   "48 mm"
+  ],
+  "span": "430 mm"
+ },
+ "electronics": {
+  "sensors": {
+   "tip": {
+    "tilt": "body"
+   },
+   "press": {
+    "touch": "switch"
+   },
+   "roll": {
+    "joint": "wheel_right"
+   },
+   "rollL": {
+    "joint": "wheel_left"
+   }
+  },
+  "loop": {
+   "on": "mod(on + rose(press > 0.2 N), 2)",
+   "x": "((roll - rollL) / 2 + tip.y) * wheel.d / 2 / 1 rad",
+   "v": "smooth(rate(x), 0.015 s)",
+   "fallen": "max(tip.y > (bumpers.catch_angle - 1.5 deg), tip.y < -(bumpers.catch_angle - 1.5 deg))",
+   "lying": "held(fallen)",
+   "age": "if(go, age + dt, 0 s)",
+   "go": "on * if(go, not(max(fallen * (age > 0.35 s), (abs(x - from) > 60 mm) * (skill < 1))), max(rose(on), (lying > 0.7 s) * (abs(tip.y) < 35 deg)))",
+   "tries": "on * (tries + rose(go))",
+   "skill": "clamp(0.25 + 0.19 * (tries - 1), 0, 1)",
+   "from": "if(go, from, x)",
+   "home": "if(not(go), x, home * (1 - dt / 1.5 s))",
+   "ahead": "atan2(wheel.y * wheel.mass - all.y * all.mass, all.z * all.mass - wheel.z * wheel.mass - wheel.d / 2 * (all.mass - wheel.mass))",
+   "trim": "0 deg",
+   "lean": "tip.y - trim + ahead * skill",
+   "push": "skill * (24 m/s2 * lean / 1 rad + 1.9 m/s * smooth(rate(tip.y), 0.01 s) / 1 rad + 2 * (x - home) / 1 s / 1 s + 2.8 * v / 1 s)",
+   "cmd": "if(go, clamp(cmd + clamp(push, -9 m/s2, 9 m/s2) * dt, -0.9 m/s, 0.9 m/s), 0 m/s)",
+   "spin": "cmd / (wheel.d / 2) * 1 rad - rate(tip.y)",
+   "yaw": "on * clamp(2 * (roll + rollL - bend) / 1 s, -120 deg/s, 120 deg/s)",
+   "bend": "0 deg",
+   "steady": "on * (held(abs(tip.y) < 6 deg) > 1.5 s)"
+  },
+  "outputs": [
+   {
+    "motor": "wheel_right",
+    "speed": "spin - yaw",
+    "most": "0.05 N·m",
+    "when": "go"
+   },
+   {
+    "motor": "wheel_left",
+    "speed": "-spin - yaw",
+    "most": "0.05 N·m",
+    "when": "go"
+   },
+   {
+    "change": "light",
+    "when": "on",
+    "glow": 1,
+    "color": "#ff9f2e"
+   },
+   {
+    "change": "light",
+    "when": "steady",
+    "glow": 1,
+    "color": "#34c759"
+   },
+   {
+    "screen": "screen",
+    "when": "on",
+    "text": "TRY {tries}"
+   },
+   {
+    "screen": "screen",
+    "when": "steady",
+    "text": "BALANCED"
+   }
+  ]
+ },
+ "scenes": [
+  {
+   "title": "Learn to balance",
+   "duration": "20 s",
+   "expect": [
+    "design stays upright"
+   ],
+   "inputs": [
+    "38 mm <= wheel.d <= 50 mm",
+    "10 deg <= bumpers.catch_angle <= 16 deg"
+   ],
+   "design": {
+    "turn": [
+     "bumpers.catch_angle - 0.3 deg",
+     0,
+     0
+    ],
+    "at": [
+     0,
+     "wheel.d / 2 * sin(bumpers.catch_angle)",
+     "wheel.d / 2 * (1 - cos(bumpers.catch_angle)) + 0.3 mm"
+    ]
+   },
+   "steps": [
+    {
+     "t": "0.5 s",
+     "for": "0.2 s",
+     "push": [
+      "switch",
+      0,
+      "-3 mm",
+      0
+     ],
+     "force": [
+      0,
+      "0.8 N",
+      0
+     ],
+     "button": "Switch it on",
+     "hand": false
+    },
+    {
+     "t": "9 s",
+     "for": "0.15 s",
+     "push": [
+      "mask",
+      0,
+      "mask.ymin",
+      "mask.zmax - wheel.d / 2 - 4 mm"
+     ],
+     "force": [
+      0,
+      "0.15 N",
+      0
+     ],
+     "button": "Nudge it"
+    },
+    {
+     "t": "13 s",
+     "for": "0.15 s",
+     "push": [
+      "mask",
+      0,
+      "mask.ymin",
+      "mask.zmax - wheel.d / 2 - 4 mm"
+     ],
+     "force": [
+      0,
+      "0.8 N",
+      0
+     ],
+     "button": "Shove it over"
+    }
+   ]
+  },
+  {
+   "title": "Drive by phone",
+   "duration": "11 s",
+   "expect": [
+    "design stays upright"
+   ],
+   "inputs": [
+    "38 mm <= wheel.d <= 50 mm"
+   ],
+   "camera": {
+    "from": [
+     "52 deg",
+     "13 deg"
+    ],
+    "at": [
+     "75 mm",
+     "-70 mm",
+     "45 mm"
+    ],
+    "span": "560 mm"
+   },
+   "props": {
+    "phone": {
+     "at": [
+      "243 mm",
+      "-30 mm",
+      "34 mm"
+     ],
+     "turn": [
+      "55 deg",
+      0,
+      "48 deg"
+     ],
+     "fixed": true,
+     "shapes": [
+      {
+       "box": [
+        "72 mm",
+        "76 mm",
+        "8 mm"
+       ],
+       "round": "3 mm",
+       "color": "#23262b",
+       "finish": "gloss"
+      }
+     ]
+    },
+    "k_up": {
+     "on": "phone",
+     "at": [
+      "0 mm",
+      "22 mm",
+      "4.2 mm"
+     ],
+     "shapes": [
+      {
+       "box": [
+        "19 mm",
+        "19 mm",
+        "1 mm"
+       ],
+       "round": "0.4 mm",
+       "color": "#1f7a8c",
+       "ink": "#ffffff",
+       "text": "▲"
+      }
+     ]
+    },
+    "k_down": {
+     "on": "phone",
+     "at": [
+      "0 mm",
+      "-22 mm",
+      "4.2 mm"
+     ],
+     "shapes": [
+      {
+       "box": [
+        "19 mm",
+        "19 mm",
+        "1 mm"
+       ],
+       "round": "0.4 mm",
+       "color": "#1f7a8c",
+       "ink": "#ffffff",
+       "text": "▼"
+      }
+     ]
+    },
+    "k_left": {
+     "on": "phone",
+     "at": [
+      "-23 mm",
+      "0 mm",
+      "4.2 mm"
+     ],
+     "shapes": [
+      {
+       "box": [
+        "19 mm",
+        "19 mm",
+        "1 mm"
+       ],
+       "round": "0.4 mm",
+       "color": "#1f7a8c",
+       "ink": "#ffffff",
+       "text": "◀"
+      }
+     ]
+    },
+    "k_right": {
+     "on": "phone",
+     "at": [
+      "23 mm",
+      "0 mm",
+      "4.2 mm"
+     ],
+     "shapes": [
+      {
+       "box": [
+        "19 mm",
+        "19 mm",
+        "1 mm"
+       ],
+       "round": "0.4 mm",
+       "color": "#1f7a8c",
+       "ink": "#ffffff",
+       "text": "▶"
+      }
+     ]
+    },
+    "teddy": {
+     "model": "teddy",
+     "size": [
+      "120 mm",
+      "105 mm",
+      "150 mm"
+     ],
+     "at": [
+      "-10 mm",
+      "-480 mm",
+      0
+     ],
+     "turn": [
+      0,
+      0,
+      "40 deg"
+     ]
+    }
+   },
+   "electronics": {
+    "sensors": {
+     "gap": {
+      "distance": [
+       "sensor",
+       0,
+       "-13 mm",
+       0
+      ],
+      "toward": [
+       0,
+       -1,
+       0
+      ],
+      "reach": "2 m",
+      "beam": "15 deg",
+      "pointer": true
+     },
+     "up": {
+      "touch": "k_up"
+     },
+     "dn": {
+      "touch": "k_down"
+     },
+     "lf": {
+      "touch": "k_left"
+     },
+     "rt": {
+      "touch": "k_right"
+     }
+    },
+    "loop": {
+     "on": "1",
+     "skill": "1",
+     "pace": "smooth(((since(up > 0.1 N) < 1.6 s) * (gap > 24 cm) - max((since(dn > 0.1 N) < 0.8 s), 0.5 * (gap < 9 cm))) * 0.12 m/s, 0.15 s)",
+     "home": "if(not(go), x, home + pace * dt)",
+     "bend": "bend + smooth(((since(rt > 0.1 N) < 0.6 s) - (since(lf > 0.1 N) < 0.6 s)) * 400 deg/s, 0.1 s) * dt",
+     "cm": "gap / 1 cm"
+    },
+    "outputs": [
+     {
+      "motor": "wheel_right",
+      "speed": "spin - yaw",
+      "most": "0.05 N·m",
+      "when": "go"
+     },
+     {
+      "motor": "wheel_left",
+      "speed": "-spin - yaw",
+      "most": "0.05 N·m",
+      "when": "go"
+     },
+     {
+      "change": "light",
+      "when": "on",
+      "glow": 1,
+      "color": "#ff9f2e"
+     },
+     {
+      "change": "light",
+      "when": "steady",
+      "glow": 1,
+      "color": "#34c759"
+     },
+     {
+      "screen": "screen",
+      "text": "{cm} cm"
+     },
+     {
+      "screen": "screen",
+      "when": "gap < 24 cm",
+      "text": "STOP"
+     }
+    ]
+   },
+   "steps": [
+    {
+     "t": "1 s",
+     "for": "0.15 s",
+     "push": [
+      "k_up",
+      0,
+      0,
+      "0.5 mm"
+     ],
+     "force": [
+      0,
+      "0.3 N",
+      "-0.5 N"
+     ],
+     "button": "Forward",
+     "hand": false
+    },
+    {
+     "t": "4 s",
+     "for": "0.15 s",
+     "push": [
+      "k_down",
+      0,
+      0,
+      "0.5 mm"
+     ],
+     "force": [
+      0,
+      "0.3 N",
+      "-0.5 N"
+     ],
+     "button": "Back up",
+     "hand": false
+    },
+    {
+     "t": "6 s",
+     "for": "0.15 s",
+     "push": [
+      "k_left",
+      0,
+      0,
+      "0.5 mm"
+     ],
+     "force": [
+      0,
+      "0.3 N",
+      "-0.5 N"
+     ],
+     "button": "Turn left",
+     "hand": false
+    },
+    {
+     "t": "8 s",
+     "for": "0.15 s",
+     "push": [
+      "k_right",
+      0,
+      0,
+      "0.5 mm"
+     ],
+     "force": [
+      0,
+      "0.3 N",
+      "-0.5 N"
+     ],
+     "button": "Turn right",
+     "hand": false
+    }
+   ]
+  }
+ ]
+}

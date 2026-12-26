@@ -1,0 +1,195 @@
+partdown 3
+part "Frame" {
+  material "PETG"
+  color "#efece4"
+  made by print(walls: 4, infill: 15)
+  or made by print(process: "SLS"), material "PA12"
+  or made by print(process: "MJF"), material "PA12"
+  use motor = part("motor.part")
+
+  // A slim rack with two floors: circuit board below, batteries above.
+  // The origin is on the wheel axle, in the middle of the robot
+  param low_x = 38.5 mm in 36..46 mm "Half width between the wheels"
+  param half_y = 22 mm in 21..28 mm "Depth in front of the axle"
+  param back_y = 44 mm in 34..50 mm "Depth behind the axle, to the inside of the X"
+  param arm_y = 37 mm in 33..42 mm "How far forward the arms hold the face plate"
+  param deck_t = 6 mm in 6..9 mm "Lower floor thickness"
+  param bay_h = 54.5 mm in 25..80 mm "Height between the two floors"
+  param tray_t = 3.5 mm in 3..6 mm "Upper floor thickness"
+  param upright = 6 mm in 4..8 mm "Upright thickness"
+  param web_t = 3 mm in 3..7 mm "Thickness of the X at the back"
+  param holder_w = 41 mm in 39..43 mm "Battery holder width (not confirmed)"
+  param rail_w = 10 mm in 9..12 mm "Side rail width"
+  // why: the owner uses a whole single-sided 50 x 70 mm perfboard and wants every module on it
+  param pcb_l = 70 mm in 60..70.5 mm "Circuit board length"
+  param pcb_w = 50 mm in 46..52 mm "Circuit board width"
+  param pcb_t = 1.6 mm in 1.2..1.6 mm "Circuit board thickness (not confirmed)"
+  param pcb_hole_x = 66 mm in 63..67 mm "Board corner holes, long way (not confirmed)"
+  param pcb_hole_y = 46.4 mm in 44..47 mm "Board corner holes, short way (not confirmed)"
+  param holder_y = 8.1 mm in 0..14 mm "How far back the batteries sit"
+  // rough: holder screw holes differ. Measure the real one
+  param holder_hole = 23.5 mm in 17..28 mm "Holder's screw hole from its middle (not confirmed)"
+
+  // why: the motors lie on their side, so their 12 mm width stands upright and their encoder boards lie flat
+  let base = motor.body_w / 2
+  let top = base + deck_t
+  let pcb_z = top + 3.5 mm
+  // why: the open space behind the board lets the motor wires come up to its top side
+  let board_back = 30 mm
+  let pcb_y = board_back - 0.5 mm - pcb_w / 2
+  let screw_y = pcb_y - pcb_hole_y / 2
+  // why: the front uprights stand behind the board's corner screws, so a screwdriver reaches those from above
+  let front_y = 15.3 mm
+  let z0 = top + bay_h
+  let floor_z = z0 + tray_t
+  let rail_top = z0 + 10 mm
+  let in_x = holder_w / 2 + 0.5 mm
+  let half_x = in_x + rail_w
+  let rail_x = in_x + 5 mm
+  let col_x = low_x - upright
+  let clamp_x = 20 mm
+  let clamp_y = 15 mm
+  // why: near the front uprights, where the rail is stiffest
+  let clamp_shift = -4 mm
+  let peg_x = 27.5 mm
+  let peg_z = base + 3 mm
+  let ear_z = z0 + 5 mm
+  let mid_z = (top + z0) / 2
+
+  // Front view: two floors and four uprights in one ring.
+  // why: it prints lying on its back, so the layers run along the uprights and not across them
+  sketch ring_plan on xz(half_y) {
+    whole = rect(low_x * 2, floor_z - base, center: [0, (floor_z + base) / 2], corner: 2.5 mm)
+    bay = rect(col_x * 2, z0 - top, center: [0, mid_z], corner: 7 mm)
+    outline = whole - bay
+  }
+  ring = extrude(ring_plan, half_y + back_y, down: true)
+
+  // X-shaped back that keeps the frame square
+  sketch back_plan on xz(-back_y) {
+    whole = rect(low_x * 2, floor_z - base, center: [0, (floor_z + base) / 2], corner: 2.5 mm)
+    bay = rect(col_x * 2, z0 - top, center: [0, mid_z], corner: 7 mm)
+    cross = stroke([[-col_x, top], [col_x, z0]], width: 6 mm) + stroke([[col_x, top], [-col_x, z0]], width: 6 mm)
+    outline = whole - bay + (cross & rect(low_x * 2 - 4 mm, z0 - top + 4 mm, center: [0, mid_z]))
+  }
+  back = extrude(back_plan, web_t, down: true)
+
+  // Rails beside the battery holder. They run forward as arms that carry the face plate
+  sketch rail_plan on xy(rail_top) {
+    rail = polygon([[in_x, back_y + web_t], [in_x, -32 mm], [in_x - 4.5 mm, -arm_y], [half_x, -arm_y], [half_x, 17 mm], [in_x + 3 mm, 24 mm], [in_x + 3 mm, back_y + web_t]])
+    rails = rail + mirror(rail, across: y)
+  }
+  rails = extrude(rail_plan, rail_top - z0, down: true)
+  // Four corner ears, higher than the cells, that keep the batteries off the floor if it tumbles
+  let guard_z = rail_top + 14.5 mm
+  sketch front_guard_plan on yz(half_x) { ear = polygon([[-arm_y, rail_top - 1 mm], [-arm_y, guard_z], [-arm_y + 4 mm, guard_z], [-arm_y + 18.5 mm, rail_top], [-arm_y + 18.5 mm, rail_top - 1 mm]], corner: [0, 1.5 mm, 1.5 mm, 0, 0]) }
+  front_guard = extrude(front_guard_plan, half_x - in_x - 0.5 mm, down: true)
+  front_guard_left = mirror(front_guard, across: yz)
+  sketch back_guard_plan on yz(half_x) { ear = polygon([[back_y - 4 mm, floor_z - 1 mm], [back_y - 4 mm, guard_z], [back_y + web_t, guard_z], [back_y + web_t, floor_z - 1 mm]], corner: [0, 1.5 mm, 1.5 mm, 0]) }
+  back_guard = extrude(back_guard_plan, half_x - in_x, down: true)
+  back_guard_left = mirror(back_guard, across: yz)
+
+  // Two short arms from the lower floor, with sockets for the face plate's pegs. A rib outside each takes the landing
+  sketch rib_front_plan on xz(arm_y) { ribs = repeat(rect(low_x - 30.8 mm, 8 mm, corner: 1 mm), at: [[-(low_x + 30.8 mm) / 2, base + 4 mm], [(low_x + 30.8 mm) / 2, base + 4 mm]]) }
+  landing_ribs = extrude(rib_front_plan, arm_y - front_y + 1 mm, down: true)
+  sketch arm_plan on xz(arm_y) { arms = repeat(rect(12 mm, 6 mm, corner: 1 mm), at: [[-peg_x, peg_z], [peg_x, peg_z]]) }
+  arms = extrude(arm_plan, arm_y - half_y + 2 mm, down: true)
+  sketch socket_plan on xz(arm_y) { sockets = repeat(rect(9 mm, 3.4 mm, corner: 0.6 mm), at: [[-peg_x, peg_z], [peg_x, peg_z]]) }
+  sockets = cut(socket_plan, depth: 7 mm)
+
+  // Side windows, wide enough for the ESP32 board to slide out and for its USB plugs
+  param window_front = 5.5 mm in 4.5..8 mm "Side window, reach to the front"
+  param window_back = 25.5 mm in 12..26 mm "Side window, reach to the back"
+  // why: they start 8 mm above the circuit board, so the sides below them stay tall, stiff beams
+  let sill_z = pcb_z + 8 mm
+  sketch window_plan on yz { window = rect(window_front + window_back, z0 - sill_z, center: [(window_back - window_front) / 2, (z0 + sill_z) / 2], corner: 5.5 mm) }
+  windows = cut(window_plan)
+
+  // Smaller windows behind them, which only save weight
+  sketch rear_window_plan on yz { window = rect(back_y - 33.5 mm, z0 - 5 mm - sill_z, center: [(back_y + 33.5 mm) / 2, (z0 - 5 mm + sill_z) / 2], corner: 4 mm) }
+  rear_windows = cut(rear_window_plan)
+
+  // Clear space above the board's front corners
+  sketch corner_plan on xy(rail_top + 1 mm) { corners = repeat(rect(12 mm, 20 mm), at: [[-half_x - 6 mm, -front_y - 10 mm], [half_x + 6 mm, -front_y - 10 mm]]) }
+  open_corners = cut(corner_plan, depth: rail_top + 1 mm - pcb_z)
+
+  // Corner braces at the top of the front uprights, ahead of the ESP32 and the clamp's nut
+  sketch brace_plan on xz(front_y) {
+    brace = polygon([[col_x + 1 mm, z0 + 1 mm], [col_x - 13 mm, z0 + 1 mm], [col_x - 13 mm, z0], [col_x, z0 - 13 mm], [col_x + 1 mm, z0 - 13 mm]])
+    braces = brace + mirror(brace, across: y)
+  }
+  braces = extrude(brace_plan, front_y - 8 mm, down: true)
+
+  // Two posts that carry the circuit board's front screws, sloped so they print without support
+  sketch post_plan on yz(low_x) { post = polygon([[-half_y + 1 mm, top - 1 mm], [-half_y + 1 mm, pcb_z], [screw_y + 3 mm, pcb_z], [screw_y + 7.5 mm, top - 1 mm]]) }
+  right_post = extrude(post_plan, low_x - 30.6 mm, down: true)
+  left_post = mirror(right_post, across: yz)
+  // The M2 screws cut their own thread in the sides of two short slots
+  sketch pilot_plan on xy(pcb_z) { pilots = slot(from: [pcb_hole_x / 2 - 0.8 mm, screw_y], to: [pcb_hole_x / 2 + 0.8 mm, screw_y], width: 1.65 mm) + slot(from: [-pcb_hole_x / 2 - 0.8 mm, screw_y], to: [-pcb_hole_x / 2 + 0.8 mm, screw_y], width: 1.65 mm) }
+  pilots = cut(pilot_plan, depth: 4.6 mm)
+  // Slots in the uprights that the board's two short ends slide into from the front, like a drawer.
+  // They touch only the bare 3 mm beyond the copper pads, and take boards from 1.2 to 1.6 mm
+  // why: 0.5 mm of room at each end and 0.7 mm at the back, so a board that's a little too big still goes in uncut
+  sketch drawer_plan on xz(half_y + 1 mm) { slots = repeat(rect(4.5 mm, 1.85 mm), at: [[-pcb_l / 2 + 1.75 mm, pcb_z + 0.925 mm], [pcb_l / 2 - 1.75 mm, pcb_z + 0.925 mm]]) }
+  drawer_slots = cut(drawer_plan, depth: half_y + 1 mm + board_back + 0.2 mm)
+
+  // Opening over both encoders and their plugs, where the wires come up
+  sketch wire_plan on xy(top) { opening = rect(26 mm, back_y + 6 mm, center: [0, (back_y - 2 mm - 8 mm) / 2], corner: 3 mm) }
+  wire_opening = cut(wire_plan, depth: deck_t)
+
+  // Step along the lower floor's front edge that the keel hooks over
+  let nut_deep = 3.7 mm
+  let hook_x = 19 mm
+  sketch step_plan on yz(hook_x) { step = rect(10 mm, 30 mm, center: [-half_y - 3 mm, base]) + rect(10 mm, 20 mm, center: [-half_y - 0.2 mm, top - 2.6 mm + 10 mm]) }
+  hook_step = cut(step_plan, depth: hook_x * 2)
+
+  // Two screws from the keel clamp the motors, with nuts sunk in the floor
+  sketch clamp_plan on xy(top) { holes = circle(d: 3.4 mm, center: [clamp_x, clamp_y]) + circle(d: 3.4 mm, center: [-clamp_x, clamp_y]) }
+  clamp_holes = cut(clamp_plan, depth: deck_t)
+  sketch nut_plan on xy(top) { nuts = repeat(ngon(6, across: 5.8 mm), at: [[clamp_x, clamp_y], [-clamp_x, clamp_y]]) }
+  nut_pockets = cut(nut_plan, depth: nut_deep)
+
+  // Two screws hold the face plate to the arms, with nuts dropped in from above
+  sketch ear_plan on xz(arm_y) { holes = repeat(circle(d: 3.4 mm), at: [[-rail_x, ear_z], [rail_x, ear_z]]) }
+  ear_holes = cut(ear_plan, depth: 11 mm)
+  sketch drop_plan on xy(guard_z + 1 mm) { drops = repeat(rect(5.8 mm, 2.8 mm), at: [[-rail_x, -arm_y + 6.5 mm], [rail_x, -arm_y + 6.5 mm]]) }
+  nut_drops = cut(drop_plan, depth: 8.3 mm + guard_z + 1 mm - rail_top)
+
+  // Battery clamp: a groove on the left, open at the back, that its hook slides along, a screw and a nut from below on the right
+  let hook_z = z0 + 5.45 mm
+  sketch groove_plan on yz(-half_x + 2.6 mm) { groove = rect(35.5 mm, 3 mm, center: [clamp_shift - 10.5 mm + 17.75 mm, hook_z]) }
+  hook_groove = cut(groove_plan, depth: 3.6 mm)
+  sketch lock_plan on xy(rail_top) { hole = circle(d: 3.4 mm, center: [rail_x, clamp_shift]) }
+  lock_hole = cut(lock_plan, depth: 11 mm)
+  sketch lock_nut_plan on xy(z0 + 2.8 mm) { nut = ngon(6, across: 5.7 mm, center: [rail_x, clamp_shift]) }
+  lock_nut = cut(lock_nut_plan, depth: 4 mm)
+
+  // One flat-head screw holds the battery holder. Its slot lets the batteries slide 4 mm each way, to set the balance point. A track below keeps its nut from turning
+  let nut_sink = 2.4 mm
+  let holder_screw_y = holder_y - holder_hole
+  sketch slot_plan on xy(floor_z) { hole = slot(from: [0, holder_screw_y - 4 mm], to: [0, holder_screw_y + 4 mm], width: 3.4 mm) }
+  holder_slot = cut(slot_plan, depth: tray_t)
+  sketch track_plan on xy(z0 + nut_sink) { track = rect(5.8 mm, 15 mm, center: [0, holder_screw_y]) }
+  nut_track = cut(track_plan, depth: nut_sink)
+
+  // Openings in both floors
+  sketch rib_plan on xy(rail_top) {
+    front = rect(10 mm, 10 mm, center: [12 mm, -11 mm], corner: 2.5 mm)
+    middle = rect(15 mm, 16 mm, center: [10.5 mm, 5 mm], corner: 2 mm)
+    rear = rect(15 mm, 11 mm, center: [10.5 mm, 21.5 mm], corner: 2 mm)
+    last = rect(15 mm, back_y - 32 mm, center: [10.5 mm, (back_y + 30 mm) / 2 ], corner: 2 mm)
+    half = front + middle + rear + last
+    openings = half + mirror(half, across: y)
+  }
+  openings = cut(rib_plan, depth: rail_top - z0)
+  sketch deck_plan on xy(top) {
+    rear = repeat(rect(9 mm, 13 mm, corner: 2.5 mm), at: [[-21.5 mm, 33 mm], [21.5 mm, 33 mm]])
+    front = repeat(rect(12 mm, 6 mm, corner: 1.5 mm), at: row(from: [-15 mm, -13 mm], to: [15 mm, -13 mm], count: 3))
+  }
+  deck_openings = cut(deck_plan, depth: deck_t)
+
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame axle_right = place(origin: [low_x + 1.5 mm, 0, 0], z: [1, 0, 0], x: [0, 1, 0])
+  frame axle_left = place(origin: [-low_x - 1.5 mm, 0, 0], z: [-1, 0, 0], x: [0, 1, 0])
+  frame print_bed = place(back.back, at: [0, mid_z])
+}

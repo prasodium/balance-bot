@@ -1,0 +1,62 @@
+partdown 3
+part "N20 gear motor with encoder" {
+  material "Steel and brass" (density: 5000 kg/m3)
+  mass 15 g
+  color "#d9b93b"
+  bought
+  designation "N20 gear motor with encoder, 6 V, about 500 RPM"
+  // Sizes from the owner's drawing, which is a side view, and shapes from the owner's photo
+  param body_h = 10 mm in 9..11 mm "Can height across its flats"
+  // rough: the drawing doesn't give this one
+  param body_w = 12 mm in 11..13 mm "Gearbox width (not confirmed)"
+  param gear_l = 9 mm in 8..12 mm "Gearbox length"
+  param can_l = 16 mm in 12..20 mm "Can length with the encoder board"
+  param shaft_l = 10 mm in 8..12 mm "Shaft length"
+  param board_h = 19 mm in 10..22 mm "Encoder board height"
+  param plug_l = 5.48 mm in 3..9 mm "Connector depth behind the board"
+  // rough: read off the photo by eye
+  param disc_l = 4.8 mm in 2..5.5 mm "Magnet disc depth behind the board (not confirmed)"
+  param disc_d = 9.6 mm in 7..10 mm "Magnet disc diameter (not confirmed)"
+  param plug_out = 3.5 mm in 1..6 mm "How far the plug stands past the board's end (not confirmed)"
+  let board_t = 0.8 mm
+  let board_top = board_h - body_h / 2
+  let back = -gear_l - can_l
+  // Brass gearbox, front face at x = 0
+  sketch gear_plan on yz { outline = rect(body_w, body_h) }
+  gearbox = extrude(gear_plan, gear_l, down: true)
+  // Slots between its plates
+  sketch gap_plan on gearbox.top { gaps = rect(4.2 mm, body_w - 3 mm, center: [-3 mm, 0]) + rect(2.2 mm, body_w - 3 mm, center: [-7 mm, 0]) }
+  gear_gaps = cut(gap_plan, depth: 1.5 mm)
+  // Round can with two flats
+  sketch can_plan on yz(-gear_l) { outline = circle(d: body_w) & rect(body_w + 2 mm, body_h) }
+  can = extrude(can_plan, can_l - board_t, down: true)
+  color can "#b9bdc2"
+  // Encoder board, level with the can on one side and well past it on the other
+  sketch board_plan on yz(back + board_t) { outline = rect(body_w, board_h, center: [0, board_top - board_h / 2], corner: 0.8 mm) }
+  encoder_board = extrude(board_plan, board_t, down: true)
+  color encoder_board "#dfe5dc"
+  // Six-pin connector
+  sketch plug_plan on xz {
+    outline = polygon([[back + 0.1 mm, board_top - 0.4 mm], [back + 0.1 mm, board_top - 8.1 mm], [back - 2.5 mm, board_top - 8.1 mm], [back - 3.3 mm, board_top - 6.5 mm], [back - plug_l, board_top - 6.5 mm], [back - plug_l, board_top - 0.4 mm]])
+  }
+  connector = extrude(plug_plan, 10 mm, both: true)
+  color connector "#efece4"
+  // Magnet disc on the motor's axis. It spins, so nothing may touch it
+  sketch disc_plan on yz(back) { disc = circle(d: disc_d) }
+  disc = extrude(disc_plan, disc_l, down: true)
+  color disc "#1d1f22"
+  // Plug and the start of its six wires, pointing along the board. Labels in order: M1, GND, C1, C2, VCC, M2
+  sketch mate_plan on xy(board_top - 0.5 mm) { plug = rect(4.2 mm, 9.6 mm, center: [back - 2.9 mm, 0]) }
+  plug = extrude(mate_plan, plug_out + 0.5 mm)
+  color plug "#f7f7f4"
+  sketch wire_plan on xy(board_top + plug_out) { wires = repeat(circle(d: 1.1 mm), at: row(from: [back - 2.9 mm, -3.75 mm], to: [back - 2.9 mm, 3.75 mm], count: 6)) }
+  wires = extrude(wire_plan, 4 mm)
+  color wires "#8a8f98"
+  // Boss and D-shaped output shaft
+  sketch boss_plan on yz { outline = circle(d: 4 mm) }
+  boss = extrude(boss_plan, 1 mm)
+  sketch shaft_plan on yz { outline = circle(d: 3 mm) - rect(4 mm, 1 mm, center: [0, 1.5 mm]) }
+  shaft = extrude(shaft_plan, shaft_l)
+  color shaft "#d5d8dc"
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

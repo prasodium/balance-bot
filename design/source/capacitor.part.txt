@@ -1,0 +1,13 @@
+partdown 3
+part "470 uF capacitor" {
+  material "FR4 with parts" (density: 1900 kg/m3)
+  mass 1.5 g
+  color "#2d3f66"
+  bought
+  designation "470 uF 16 V capacitor, 8 mm wide"
+  // Lies along X, on its side
+  sketch can_plan on yz { can = circle(d: 8 mm) }
+  can = extrude(can_plan, 12 mm, both: true)
+  rim = fillet(edges(can.left, can.sides), 0.8 mm)
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

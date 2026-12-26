@@ -1,0 +1,196 @@
+# Building it
+
+This is the **Build it** tab of the 3D design, written out. The tab shows a picture of each step: https://claude.ai/artifact/2vArvksj3PrHPGjsEa8Tik
+
+> **Draft.** The frame is still being strengthened and some part sizes are estimates. Steps can change. Don't print or build yet.
+
+## Before you start
+
+### Measure your real boards first
+
+- Shops sell slightly different versions, so measure before you print:
+- ESP32 board: 70 mm x 28 mm, pin rows 25.4 mm apart.
+- Corner holes of the perfboard: 66 mm x 46.4 mm apart.
+- Display holes: 23.5 mm x 23.8 mm apart.
+- Battery holder: 77 mm x 41 mm.
+- If one differs, change that size in the model or ask for it, then print.
+
+## Steps
+
+### 1. Set the converter to 5 V
+
+- Do this before it touches any other board.
+- Put the charged cells in the holder, matching + and -.
+- Holder red (+) to IN+, holder black (-) to IN-.
+- Meter on OUT+ and OUT-. Turn the small screw until it reads 5.0 V.
+- Take the cells out again and undo the wires.
+
+### 2. Solder on the two pin sockets
+
+- The copper pads are underneath only. Every part goes on the plain side and is soldered below.
+- Plug the sockets onto the ESP32 first, so they stand straight and at the right spacing.
+- Solder one pin at each end, check, then do the rest.
+- Pull the ESP32 off and keep it aside.
+
+### 3. Fit the motion sensor in the middle
+
+- Its pins hold one edge, soldered underneath. Foam tape or a glued spacer holds the other.
+- Its edges must sit square to the board, and it must not rock, since it feels the lean.
+
+### 4. Solder the driver, converter and capacitor
+
+- Motor driver on the right, converter on the left.
+- The capacitor lies flat at the front. Its striped leg is minus.
+- Clip all legs under the board to less than 3 mm.
+
+### 5. Fit the protection board
+
+- Stick it flat at the front with foam tape. Nothing metal may touch its back.
+- Leave the cells out.
+- Holder red (+) to B+, holder black (-) to B-.
+- The metal link that joins the two cells to BM.
+- Cover every joint.
+
+### 6. Wire the power under the board
+
+- BAT+ (from the switch, later): to converter IN+, driver VM and capacitor +.
+- GND: P-, converter IN- and OUT-, driver GND, capacitor -, ESP32 GND. All joined.
+- Converter OUT+ to ESP32 5V.
+- ESP32 3V3 to driver VCC and motion sensor VCC. Sensor GND to GND.
+- Use the thick wire for BAT+ and GND.
+
+### 7. Wire the signals under the board
+
+- ESP32 pin to driver: 4 PWMA, 5 AIN1, 6 AIN2, 7 PWMB, 15 BIN1, 16 BIN2, 17 STBY.
+- ESP32 pin to motion sensor: 8 SDA, 9 SCL, 10 INT.
+- Battery level: 100k from BAT+ to pin 1, 33k from pin 1 to GND.
+- Go by the numbers printed on your board. The program must use the same ones.
+
+### 8. Add wires for the motors and the face
+
+- Bring all wires up to the top side, about 15 cm long.
+- Go by the labels on the motor's own board, never by wire color.
+- Right motor: M1 to AO1, M2 to AO2. Left motor: M1 to BO1, M2 to BO2.
+- VCC to 3V3, never 5V. GND to GND.
+- Right C1 and C2 to pins 40 and 41. Left C1 and C2 to 18 and 21.
+- Also leave tails for the display, distance sensor, switch, button and light.
+
+### 9. Test the board without the ESP32
+
+- Meter on beep: BAT+, 5V and 3V3 must not beep to GND.
+- Cells in, and P+ to BAT+ for a moment.
+- The ESP32 socket must read 5.0 V between 5V and GND, with the right sign.
+- If P+ and P- read 0 V, touch P- to B- for a second to wake the protection board.
+- If anything else is wrong, disconnect and fix it first.
+- Take the cells out.
+
+### 10. Put the nuts in the frame
+
+- Two in the hex pockets of the lower floor. One under the upper floor's right rail, and one in the track in its middle.
+- Hold each with a little tape or a dab of glue.
+
+### 11. Hide two nuts in the base plate
+
+- Slide one into each side tunnel and press it into its hex pocket, with a drop of glue around its edge.
+- They stay there for good. The training bumpers screw into them.
+
+### 12. Screw the battery holder on top
+
+- One flat-head screw from inside the holder. Its head must sit below the cells, with no sharp edge.
+- Leave it just loose enough to slide. You set the balance with it later.
+
+### 13. Slide the board in
+
+- From the front, with its ends in the slots, like a drawer.
+- Bring the holder's three wires down at the front, and the motor wires down behind the board through the lower floor's opening.
+- Two M2 screws go through the board's own corner holes and cut their own thread. Stop when snug.
+
+### 14. Plug in the ESP32
+
+- Slide it in through the side window, above its sockets, with the USB ports to the right seen from the front.
+- Check that every pin is in its own hole before you press.
+
+### 15. Push the wheels onto the motors
+
+- Hold the brass gearbox, not the encoder.
+- Line up the flat of the shaft.
+- Leave a 3 mm gap between wheel and gearbox.
+- Solder a 0.1 uF capacitor across each motor's two power tabs.
+
+### 16. Lay the motors in the keel
+
+- The encoder boards point to the back, through the opening.
+- The black discs spin, so they mustn't touch each other or any wire.
+
+### 17. Join the keel to the frame
+
+- Plug each motor into its own lead first, and keep the wires clear of the discs.
+- Hold the keel under the frame, a little too far forward, then push it back until its hook catches.
+- Tighten the two long screws a little at a time. Stop when the motors can't twist.
+
+### 18. Fit the sensor and goggles to the face
+
+- Unsolder the sensor's bent pins first, or solder the wires straight to them.
+- Sensor from behind, goggles from the front.
+- Two long M2 screws, at opposite corners, go through both. Nuts at the back.
+
+### 19. Fit the display to the face
+
+- Tighten gently, since the glass cracks easily.
+
+### 20. Add the switch, button and light
+
+- The switch clicks in from the front.
+- Take the button's nut off, push it in from the front and put the nut on behind.
+- Glue the light behind its hole, facing out.
+
+### 21. Wire the display and sensor
+
+- Solder straight to the pins.
+- Display: GND, VCC to 3V3, D0 to 12, D1 to 11, RES to 14, DC to 13, CS to 42.
+- Sensor: VCC to 5V, GND, Trig to 2.
+- Echo gives 5 V, so: Echo to 1k, 1k to pin 39, and 2k from pin 39 to GND.
+
+### 22. Wire the switch, button and light
+
+- Switch: P+ to one tab, BAT+ to the other. Cover both tabs.
+- Button: pin 47 and GND.
+- Light: 5V, GND and DIN to pin 38.
+
+### 23. Screw on the face
+
+- Drop a nut into the slot in each upper arm.
+- Push the two pegs into the lower arms, tuck the wires in, clear of the wheels, then put in the two screws.
+
+### 24. Put in the cells and the clamp
+
+- Switch off. Use two matching, fully charged cells with undamaged wrap.
+- Match + and - to the holder's marks.
+- Set the clamp down just in front of the back ears, with its hook in the back end of the left groove.
+- Slide it forward over the cells, then put in its one long screw.
+
+### 25. Set the balance point
+
+- Switched off, hold it so that the wheels just touch the table. It should stand straight with almost no push.
+- If it wants to fall forward, slide the battery holder back a little, or the other way round.
+- It can move about 4 mm each way. Then tighten its screw and the clamp.
+
+### 26. Fit the bumpers for training
+
+- Switched off. Set the bumpers against the underside, with the two sunk holes over the nuts.
+- Two flat-head screws hold them. Their heads must end flush.
+
+### 27. Check it before the first run
+
+- Lean it each way: a bumper should touch at about 12 degrees.
+- Turn the wheels by hand. Nothing may rub.
+- Switch on. If anything gets hot or smells, switch off and take the cells out.
+- Switch off whenever USB is plugged in.
+- It needs its program before it can balance.
+- Charge the cells in the charger, and don't leave them unattended.
+
+### 28. Take the bumpers off after training
+
+- Once it balances well, undo the two flat-head screws and lift the bumpers off.
+- Without them it can't catch itself or get up. It lands on its printed edges, and you stand it up again.
+- Keep them for the next training.

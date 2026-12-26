@@ -1,0 +1,20 @@
+partdown 3
+part "Power switch" {
+  material "FR4 with parts" (density: 1900 kg/m3)
+  mass 4 g
+  color "#2a2c2f"
+  bought
+  designation "KCD11 rocker switch 10 x 15 mm, 3 A"
+  // Origin in the middle of the frame's back, rocker toward -Y
+  sketch frame_plan on xz { bezel = rect(10.5 mm, 15 mm, corner: 1 mm) }
+  bezel = extrude(frame_plan, 1.6 mm)
+  sketch body_plan on xz { body = rect(8.4 mm, 13 mm) }
+  body = extrude(body_plan, 11.5 mm, down: true)
+  sketch lug_plan on xz(-11.5 mm) { lugs = rect(4 mm, 0.8 mm, center: [0, 3.5 mm]) + rect(4 mm, 0.8 mm, center: [0, -3.5 mm]) }
+  lugs = extrude(lug_plan, 6 mm, down: true)
+  color lugs "#d8b44a"
+  sketch rocker_plan on yz(-3.4 mm) { rocker = polygon([[-1.4 mm, -5.6 mm], [-4.2 mm, -5.6 mm], [-2 mm, 0], [-2 mm, 5.6 mm], [-1.4 mm, 5.6 mm]]) }
+  rocker = extrude(rocker_plan, 6.8 mm)
+  color rocker "#d8432e"
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

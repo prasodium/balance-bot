@@ -1,0 +1,30 @@
+partdown 3
+part "ESP32-S3 board" {
+  material "FR4 with parts" (density: 1900 kg/m3)
+  mass 10 g
+  color "#23282e"
+  bought
+  designation "SmartElex ESP32-S3 WiFi BLE Development Kit"
+  // rough: SmartElex gives no size, so this is a common DevKitC-1. Measure the real board
+  param length = 70 mm in 45..75 mm "Length (not confirmed)"
+  param width = 28 mm in 22..32 mm "Width (not confirmed)"
+  param row_gap = 25.4 mm in 22..28 mm "Distance between the pin rows (not confirmed)"
+  // Board
+  sketch board_plan on xy { outline = rect(length, width, corner: 1 mm) }
+  board = extrude(board_plan, 1.6 mm)
+  // Pin headers
+  sketch pin_plan on board.bottom { rows = rect(56 mm, 2.5 mm, center: [0, row_gap / 2]) + rect(56 mm, 2.5 mm, center: [0, -row_gap / 2]) }
+  headers = extrude(pin_plan, 2.4 mm)
+  // Radio module, with its antenna at the far end from the USB ports
+  sketch module_plan on board.top { module = rect(18 mm, 18 mm, center: [-length / 2 + 15 mm, 0], corner: 0.5 mm) }
+  radio = extrude(module_plan, 3.1 mm)
+  color radio "#c3c7cc"
+  // Two USB-C ports
+  sketch usb_plan on board.top { ports = rect(7.4 mm, 9 mm, center: [length / 2 - 3 mm, 7 mm], corner: 0.5 mm) + rect(7.4 mm, 9 mm, center: [length / 2 - 3 mm, -7 mm], corner: 0.5 mm) }
+  usb = extrude(usb_plan, 3.2 mm)
+  color usb "#c3c7cc"
+  // Reset and boot buttons
+  sketch key_plan on board.top { keys = rect(3.5 mm, 3 mm, center: [length / 2 - 14 mm, 6 mm]) + rect(3.5 mm, 3 mm, center: [length / 2 - 14 mm, -6 mm]) }
+  keys = extrude(key_plan, 1.8 mm)
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

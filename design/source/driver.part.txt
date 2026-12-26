@@ -1,0 +1,21 @@
+partdown 3
+part "TB6612 motor driver" {
+  material "FR4 with parts" (density: 1900 kg/m3)
+  mass 3 g
+  color "#b3262e"
+  bought
+  designation "TB6612FNG dual motor driver module"
+  param size = 20.5 mm in 18..23 mm "Side (not confirmed)"
+  // Pin spacer that lifts it off the main board
+  sketch pin_plan on xy { rows = rect(2.5 mm, size, center: [size / 2 - 1.5 mm, 0]) + rect(2.5 mm, size, center: [-size / 2 + 1.5 mm, 0]) }
+  headers = extrude(pin_plan, 2.6 mm)
+  color headers "#33363a"
+  // Board
+  sketch board_plan on xy(2.5 mm) { outline = rect(size, size, corner: 1 mm) }
+  board = extrude(board_plan, 1.6 mm)
+  // Driver chip and capacitor
+  sketch chip_plan on board.top { chip = rect(6 mm, 8 mm) + rect(3.5 mm, 3 mm, center: [0, 7.6 mm]) }
+  chip = extrude(chip_plan, 1.4 mm)
+  color chip "#2a2c2f"
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

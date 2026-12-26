@@ -1,0 +1,9 @@
+__pycache__/
+.venv/
+simulator/build/
+simulator/*_log.csv
+simulator/*.png
+simulator/run.csv
+firmware/.pio/
+.vscode/
+.DS_Store

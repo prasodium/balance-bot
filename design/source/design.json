@@ -1,0 +1,5 @@
+{"v":1,"createdOnFiles":{"v":1,"at":"2026-12-26T11:30:00Z"},"title":"Self-balancing robot body","units":"metric","couldInjure":true,"risks":["injury"],"suggest":[
+ {"title":"Try it","about":"Tip it onto its bumpers and back"},
+ {"title":"Build it","about":"Print six parts and screw it together"},
+ {"title":"Test drop","about":"Does it survive a fall off a table? (being redone for the slim shape)"},
+ {"title":"Check wiring","about":"Which pin goes to which part"}]}

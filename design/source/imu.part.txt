@@ -1,0 +1,27 @@
+partdown 3
+part "MPU6050 motion sensor" {
+  material "FR4 with parts" (density: 1900 kg/m3)
+  mass 2 g
+  color "#2458a6"
+  bought
+  designation "GY-521 MPU6050 module"
+  use pcb = part("pcb.part")
+  param length = 21 mm in 19..22 mm "Length (not confirmed)"
+  param width = 16 mm in 15..17 mm "Width (not confirmed)"
+  // Pin spacer along the screw side
+  sketch pin_plan on xy { row = rect(2.5 mm, 9.5 mm, center: [width / 2 - 2.5 mm, 0]) }
+  header = extrude(pin_plan, 2.6 mm)
+  color header "#33363a"
+  // Spacer glued under the far edge, so the board sits firm and level
+  sketch spacer_plan on xy { spacer = rect(2.5 mm, 16 mm, center: [-width / 2 + 2 mm, 0]) }
+  spacer = extrude(spacer_plan, 2.6 mm)
+  color spacer "#efece4"
+  // Board, square to the robot
+  sketch board_plan on xy(2.5 mm) { outline = rect(width, length, corner: 0.6 mm) }
+  board = extrude(board_plan, 1.2 mm)
+  sketch chip_plan on board.top { chip = rect(4 mm, 4 mm, center: [-2 mm, 0]) }
+  chip = extrude(chip_plan, 0.9 mm)
+  color chip "#2a2c2f"
+  screw_holes = hole(board.top, at: [[5.5 mm, 7.6 mm], [5.5 mm, -7.6 mm]], d: 3.1 mm)
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

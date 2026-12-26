@@ -1,0 +1,24 @@
+{
+ "title": "Without bumpers",
+ "about": "The everyday shape, after training",
+ "show": "model",
+ "format": "4.159",
+ "headline": "{all.mass - bumpers.mass - bumper_screws.mass as mass} without bumpers",
+ "note": "Two screws from below take the bumpers off. Their nuts stay hidden in the base.",
+ "look": "home",
+ "hide": [
+  "bumpers",
+  "bumper_screws"
+ ],
+ "rows": [
+  {
+   "name": "With bumpers",
+   "value": "{all.mass as mass}"
+  },
+  {
+   "name": "Bumpers alone",
+   "value": "{bumpers.mass as mass}",
+   "note": "They let it catch itself and get back up while it learns."
+  }
+ ]
+}

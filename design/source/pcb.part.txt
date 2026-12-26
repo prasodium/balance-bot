@@ -1,0 +1,32 @@
+partdown 3
+part "Circuit board" {
+  material "FR4 with parts" (density: 1900 kg/m3)
+  mass 12 g
+  color "#c08a4a"
+  bought
+  designation "50 x 70 mm perfboard, single-sided, 2.54 mm hole pitch"
+  use body = part("frame.part")
+  let length = body.pcb_l
+  let width = body.pcb_w
+  let thick = body.pcb_t
+  // rough: gap between the ESP32's two pin rows, standing in until the board is measured
+  param row_gap = 25.4 mm in 22..28 mm "Distance between the ESP32's pin rows (not confirmed)"
+  param socket_l = 56 mm in 38..58 mm "Pin socket length (not confirmed)"
+  // why: the ESP32 sits toward the back, which leaves a strip in front for the battery protection board
+  let esp_y = 6 mm
+  let bms_y = -width / 2 + 8.4 mm
+  // Board
+  sketch board_plan on xy { outline = rect(length, width) }
+  board = extrude(board_plan, thick)
+  // Two pin sockets that the ESP32 board plugs into
+  sketch socket_plan on board.top { rows = rect(socket_l, 2.5 mm, center: [0, esp_y + row_gap / 2]) + rect(socket_l, 2.5 mm, center: [0, esp_y - row_gap / 2]) }
+  sockets = extrude(socket_plan, 8.5 mm)
+  color sockets "#33363a"
+  // Copper pads are underneath only, so every part sits on top
+  color board.bottom "#c9793f"
+  // The board's own corner holes. The front two take M2 screws
+  corner_holes = hole(board.top, at: [[-body.pcb_hole_x / 2, -body.pcb_hole_y / 2], [body.pcb_hole_x / 2, -body.pcb_hole_y / 2]], d: 2.2 mm)
+  back_holes = hole(board.top, at: [[-body.pcb_hole_x / 2, body.pcb_hole_y / 2], [body.pcb_hole_x / 2, body.pcb_hole_y / 2]], d: 2.2 mm)
+  frame corner_screws = axis(corner_holes, at: board.top)
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}
