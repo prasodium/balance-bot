@@ -7,7 +7,7 @@ part "Face plate" {
   or made by print(process: "MJF"), material "PA12"
   use body = part("frame.part")
 
-  param thick = 2.8 mm in 2..4 mm "Plate thickness"
+  param thick = 3.5 mm in 2..4 mm "Plate thickness"
   // Sensor: common HC-SR04 sizes, hole spacing not confirmed
   param can_gap = 26 mm in 24..28 mm "Distance between the sensor's two cans (not confirmed)"
   param can_d = 16.6 mm in 16..18 mm "Sensor can openings"

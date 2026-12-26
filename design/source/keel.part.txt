@@ -2,7 +2,7 @@ partdown 3
 part "Keel with bumpers" {
   material "PETG"
   color "#1f7a8c"
-  made by print(walls: 5, infill: 20)
+  made by print(walls: 6, infill: 30)
   or made by print(process: "SLS"), material "PA12"
   or made by print(process: "MJF"), material "PA12"
   use body = part("frame.part")
@@ -26,17 +26,23 @@ part "Keel with bumpers" {
   bow = extrude(side_plan, half_x * 2)
   // Ledges front and back that rest on the frame, so knocks don't press on the motors or the screws.
   // why: 0.1 mm lower than the motors, so the motors are still squeezed
+  // They sit only at the sides, right under the frame's side walls, where it's stiffest
   sketch ledge_plan on yz(-half_x) { ledges = rect(5.8 mm, 4 mm, center: [-16.9 mm, base - 2.1 mm]) + rect(7.8 mm, 4 mm, center: [15.9 mm, base - 2.1 mm]) }
-  ledge = extrude(ledge_plan, half_x * 2)
+  ledge = extrude(ledge_plan, 10 mm)
+  right_ledge = mirror(ledge, across: yz)
 
-  // Hook that catches the step on the frame's front edge
+  // Hook that catches the step on the frame's front edge.
+  // why: its underside slopes, so it goes on easily and ends up tight. The screws pull it tight before the back ledge touches
   let hook_x = body.hook_x - 0.5 mm
   let step_y = -body.half_y + 2 mm
   let step_z = body.top - 2.6 mm
   sketch hook_plan on yz(-hook_x) {
-    hook = polygon([[-19 mm, high - 4 mm], [-19 mm, high - 0.5 mm], [step_y - 0.2 mm, high - 0.5 mm], [step_y - 0.2 mm, step_z + 0.15 mm], [step_y + 2.4 mm, step_z + 0.15 mm], [step_y + 2.4 mm, body.top - 0.1 mm], [step_y - 3.4 mm, body.top - 0.1 mm], [step_y - 3.4 mm, high - 6 mm], [-19 mm, high - 8 mm]])
+    hook = polygon([[-19 mm, high - 4 mm], [-19 mm, high - 0.5 mm], [step_y - 0.2 mm, high - 0.5 mm], [step_y - 0.2 mm, step_z + 0.03 mm], [step_y + 2.4 mm, step_z + 0.3 mm], [step_y + 2.4 mm, body.top - 0.1 mm], [step_y - 4.1 mm, body.top - 0.1 mm], [step_y - 4.1 mm, high - 6 mm], [-19 mm, high - 8 mm]])
   }
   hook = extrude(hook_plan, hook_x * 2)
+  // Its foot is wider than the hook, so no crack starts at the hook's two ends
+  sketch foot_plan on yz(-hook_x - 7 mm) { foot = polygon([[-19 mm, high - 0.6 mm], [step_y - 4.1 mm, high - 0.6 mm], [step_y - 4.1 mm, high - 6 mm], [-19 mm, high - 8 mm]]) }
+  foot = extrude(foot_plan, hook_x * 2 + 14 mm)
 
   // Channel for both motors, open to the wheels above a low lip.
   // why: the lip stands clear of the walls, so no crack starts in its corners

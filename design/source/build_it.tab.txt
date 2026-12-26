@@ -392,7 +392,7 @@
   },
   {
    "title": "Join the keel to the frame",
-   "note": "Plug each motor into its own lead first, and keep the wires clear of the discs.\nHold the keel under the frame, a little too far forward, then push it back until its hook catches.\nTighten the two long screws a little at a time. Stop when the motors can't twist.",
+   "note": "Plug each motor into its own lead first, and keep the wires clear of the discs.\nHold the keel under the frame, a little too far forward, then push it back until its hook catches.\nTighten the two long screws a little at a time. Stop when the motors can't twist.\nPull down on the front edge. It must sit tight, with no rattle.",
    "moves": [
     {
      "add": "keel",

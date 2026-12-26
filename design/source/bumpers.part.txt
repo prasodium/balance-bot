@@ -13,7 +13,7 @@ part "Training bumpers" {
   // The origin is on the wheel axle, in the middle of the robot
   param catch_angle = 12 deg in 10..20 deg "Lean at which a bumper touches the floor"
   param reach = 55 mm in 40..66 mm "How far each bumper reaches from the axle"
-  param plate_t = 5.8 mm in 4..6 mm "Plate thickness"
+  param plate_t = 6 mm in 4..6 mm "Plate thickness"
   param half_w = 36 mm in 30..38 mm "Half width"
   param tip_r = 4 mm in 3..5 mm "Tip radius"
 
@@ -47,6 +47,10 @@ part "Training bumpers" {
   sketch head_plan on xy(keel.low + 1 mm) { heads = circle(d: 7.5 mm, center: [body.clamp_x, body.clamp_y]) + circle(d: 7.5 mm, center: [-body.clamp_x, body.clamp_y]) + circle(d: 7.5 mm, center: [body.clamp_x, -body.clamp_y]) + circle(d: 7.5 mm, center: [-body.clamp_x, -body.clamp_y]) }
   head_pockets = cut(head_plan, depth: 2.6 mm)
   mount_holes = hole(bow.bottom.near([0, 0, under]), at: [[keel.mount_x, keel.mount_y], [-keel.mount_x, -keel.mount_y]], d: 3.4 mm, countersink_d: 6.4 mm)
+
+  // A shallow hollow along the middle, so a landing presses on the base plate near its strong sides and not on its thin middle
+  sketch relief_plan on xy(under + plate_t) { hollow = rect(36 mm, 46 mm) }
+  relief = cut(relief_plan, depth: 0.4 mm)
 
   frame print_bed = place(bow.left, at: [0, 0])
   frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])

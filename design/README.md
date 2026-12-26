@@ -1,6 +1,6 @@
 # 3D design
 
-> **Draft: don't print yet.** Two strength checks still fail (the front arms that hold the face plate, and a fall on the back edge without bumpers), the joint between base and frame isn't tested, and some part sizes are estimates. The whole design hasn't had its safety check either.
+> **Draft: don't print yet.** The strength estimates for ordinary falls now pass, but the sizes of several boards are still estimates, so holes may not line up. Measure yours first (see [docs/match-your-robot.md](../docs/match-your-robot.md)). The final safety check isn't finished. Have someone qualified check the design before you use it.
 
 The live design, with 3D view, building steps and tests: https://claude.ai/artifact/2vArvksj3PrHPGjsEa8Tik (only its owner can open it unless it's shared).
 
@@ -11,6 +11,25 @@ The live design, with 3D view, building steps and tests: https://claude.ai/artif
 | `source/` | The design's own source files, as text |
 | `pictures/` | Pictures |
 
-These files are a copy of version 1798288208-071f. When the design changes, they need exporting again, and `simulator/robot.json` needs its new weight.
+These files are a copy of version 1798290363-b755. When the design changes, they need exporting again, and `simulator/robot.json` needs its new weight.
+
+## Strength estimates
+
+These come from computer simulation. Nothing has been printed or tested. The number is how many times stronger the part is than the load needs.
+
+| Case | Estimate | Target |
+|---|---|---|
+| Landing on a training bumper | 3.03 | 3 |
+| Bumper nut in the base plate | 3.14 | 3 |
+| Fall on the back edge, no bumpers | 4.03 | 3 |
+| Fall on the front, face plate edge | 3.08 | 3 |
+| Fall on the front, frame arm | 3.30 | 3 |
+| Base joint (two screws and hook), landing on the back bumper | 3.25 | 3 |
+| Base joint, landing on the front bumper | 3.54 | 3 |
+| Lifted and shaken | 12.7 or more | 3 |
+| Battery clamp | 2.07 | 2 |
+| **Fall off a table** | **0.54, fails** | 2 |
+
+Use it on the floor, not on a table.
 
 ![The robot](pictures/robot.png)

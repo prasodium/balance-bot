@@ -2,7 +2,7 @@
 
 This is the **Build it** tab of the 3D design, written out. The tab shows a picture of each step: https://claude.ai/artifact/2vArvksj3PrHPGjsEa8Tik
 
-> **Draft.** The frame is still being strengthened and some part sizes are estimates. Steps can change. Don't print or build yet.
+> **Draft.** Some part sizes are estimates and the final safety check isn't finished, so steps can change. Don't print or build yet.
 
 ## Before you start
 
@@ -127,6 +127,7 @@ This is the **Build it** tab of the 3D design, written out. The tab shows a pict
 - Plug each motor into its own lead first, and keep the wires clear of the discs.
 - Hold the keel under the frame, a little too far forward, then push it back until its hook catches.
 - Tighten the two long screws a little at a time. Stop when the motors can't twist.
+- Pull down on the front edge. It must sit tight, with no rattle.
 
 ### 18. Fit the sensor and goggles to the face
 
