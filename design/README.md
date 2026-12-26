@@ -1,6 +1,6 @@
 # 3D design
 
-> **Draft: don't print yet.** The strength estimates for ordinary falls now pass, but the sizes of several boards are still estimates, so holes may not line up. Measure yours first (see [docs/match-your-robot.md](../docs/match-your-robot.md)). The final safety check isn't finished. Have someone qualified check the design before you use it.
+> **Draft: don't print yet.** The strength estimates for ordinary falls now pass, but the sizes of several boards are still estimates, so holes may not line up. Measure yours first (see [docs/match-your-robot.md](../docs/match-your-robot.md)). The safety check found that the batteries have no fuse and that the motors can stay on after a fall. Neither is changed yet. Have someone qualified check the design before you use it.
 
 The live design, with 3D view, building steps and tests: https://claude.ai/artifact/2vArvksj3PrHPGjsEa8Tik (only its owner can open it unless it's shared).
 

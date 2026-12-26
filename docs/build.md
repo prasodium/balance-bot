@@ -2,7 +2,7 @@
 
 This is the **Build it** tab of the 3D design, written out. The tab shows a picture of each step: https://claude.ai/artifact/2vArvksj3PrHPGjsEa8Tik
 
-> **Draft.** Some part sizes are estimates and the final safety check isn't finished, so steps can change. Don't print or build yet.
+> **Draft.** Some part sizes are estimates, so steps can change. The safety check found that the batteries have no fuse and that the motors can stay on after a fall. Neither is changed yet. Don't print or build yet.
 
 ## Before you start
 
