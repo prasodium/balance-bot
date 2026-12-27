@@ -1,21 +1,58 @@
 {
-  "_help": "Everything the simulator knows about your robot. When it is built, weigh and measure it and correct these figures. x is forward, y is left, z is up from the floor, in mm. COUNTS_PER_TURN and the wheel size are also in firmware/lib/brain/settings.h.",
-  "body": {
-    "_help": "the whole robot with its bumpers, without its wheels. Estimated from the 3D design",
-    "mass_g": 432.0, "balance_point_mm": [-0.2, 0.2, 57.7], "inertia_g_mm2": [793208, 867015, 474753]
-  },
-  "body_without_bumpers": {
-    "_help": "the same with the bumpers taken off",
-    "mass_g": 375.0, "balance_point_mm": [-0.2, 0.3, 65.1], "inertia_g_mm2": [619119, 648243, 376821]
-  },
-  "bumpers": {"fitted": true, "reach": 55, "touch_angle_deg": 12, "tip_radius": 4, "half_width": 36},
-  "imu_mm": [-10, 0, 41],
-  "wheel_diameter": 42, "wheel_width": 17.5, "wheel_centre_x": 49.3, "wheel_mass": 12,
-  "body_top_mm": 120,
-  "motor": {
-    "_help": "typical figures for a 6 V, 500 rpm N20. Yours may differ: docs/match-your-robot.md shows how to measure them.",
-    "rated_volts": 6, "no_load_rpm": 500, "stall_torque_gcm": 500, "friction_gcm": 40,
-    "rotor_time_constant_ms": 18, "gear_play_deg": 3, "encoder_counts_per_wheel_turn": 840
-  },
-  "look": [["body0.stl", "#1f6b45"], ["body1.stl", "#1f7a8c"], ["body2.stl", "#23282e"], ["body3.stl", "#23456f"], ["body4.stl", "#2458a6"], ["body5.stl", "#2a2c2f"], ["body6.stl", "#2a5a9c"], ["body7.stl", "#2d3f66"], ["body8.stl", "#3a3d42"], ["body9.stl", "#3f8fd2"], ["body10.stl", "#b3262e"], ["body11.stl", "#c08a4a"], ["body12.stl", "#c3c7cc"], ["body13.stl", "#d9b93b"], ["body14.stl", "#efece4"], ["body15.stl", "#f4f4f0"], ["body16.stl", "#ffc21a"], ["bumpers.stl", "#ffc21a"]]
+ "_help": "Everything the simulator knows about your robot. When it is built, weigh and measure it and correct these figures. x is forward, y is left, z is up from the floor, in mm. COUNTS_PER_TURN and the wheel size are also in firmware/lib/brain/settings.h.",
+ "body": {
+  "_help": "the whole robot with its bumpers, without its wheels. Estimated from the 3D design",
+  "mass_g": 317.0,
+  "balance_point_mm": [0.2, 0.1, 55.6],
+  "inertia_g_mm2": [399432.0, 301450.0, 274491.0]
+ },
+ "body_without_bumpers": {
+  "_help": "the same with the bumpers taken off",
+  "mass_g": 295.0,
+  "balance_point_mm": [0.2, 0.1, 59.3],
+  "inertia_g_mm2": [335988.0, 239144.0, 247176.0]
+ },
+ "bumpers": {
+  "fitted": true,
+  "reach": 44.5,
+  "touch_angle_deg": 12,
+  "tip_radius": 1,
+  "half_width": 37.8
+ },
+ "imu_mm": [0, 0, 40],
+ "wheel_diameter": 42,
+ "wheel_width": 17.5,
+ "wheel_centre_x": 48.25,
+ "wheel_mass": 12,
+ "body_top_mm": 117,
+ "motor": {
+  "_help": "typical figures for a 6 V, 500 rpm N20. Yours may differ: docs/match-your-robot.md shows how to measure them.",
+  "rated_volts": 6,
+  "no_load_rpm": 500,
+  "stall_torque_gcm": 500,
+  "friction_gcm": 40,
+  "rotor_time_constant_ms": 18,
+  "gear_play_deg": 3,
+  "encoder_counts_per_wheel_turn": 840
+ },
+ "look": [
+  ["body0.stl", "#1f6b45"],
+  ["body1.stl", "#23282e"],
+  ["body2.stl", "#23456f"],
+  ["body3.stl", "#2458a6"],
+  ["body4.stl", "#2a2c2f"],
+  ["body5.stl", "#2a5a9c"],
+  ["body6.stl", "#2b2c2e"],
+  ["body7.stl", "#2d3f66"],
+  ["body8.stl", "#3a3d42"],
+  ["body9.stl", "#3f8fd2"],
+  ["body10.stl", "#b3262e"],
+  ["body11.stl", "#c08a4a"],
+  ["body12.stl", "#c3c7cc"],
+  ["body13.stl", "#d9b93b"],
+  ["body14.stl", "#e8a33d"],
+  ["body15.stl", "#f4f4f0"],
+  ["body16.stl", "#f6f6f3"],
+  ["bumpers.stl", "#2b2c2e"]
+ ]
 }

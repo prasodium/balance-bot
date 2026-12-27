@@ -128,7 +128,11 @@ static void balance_task(void *) {
 
     bool phone = millis() - last_phone < 500;       // no word from the phone: stop driving, keep balancing
     float drive = phone ? ask_drive : 0, turn = phone ? ask_turn : 0;
-    if (drive > 0 && distance_cm >= 0 && distance_cm < STOP_DISTANCE) drive = 0;
+    // Once it has stopped for something, it waits for 15 cm more room. Without that it goes on and off, and rocks into it
+    static bool close = false;
+    const int cm = distance_cm;
+    close = cm >= 0 && cm < STOP_DISTANCE + (close ? 15 : 0);
+    if (drive > 0 && close) drive = 0;
 
     portENTER_CRITICAL(&lock);
     brain.drive = drive; brain.turn = turn;

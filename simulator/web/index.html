@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Try the balance bot</title>
+<style>
+:root { --ink: #23262b; --soft: #666c74; --line: #d9d6cf; --card: #fffffff2; --main: #1f6b7a; }
+* { box-sizing: border-box; }
+body { margin: 0; height: 100vh; overflow: hidden; font: 16px/1.4 system-ui, sans-serif; color: var(--ink); background: #e9e4da; }
+canvas { position: fixed; inset: 0; display: block; }
+.card { position: fixed; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px; }
+#left { top: 16px; left: 16px; width: 290px; max-height: calc(100vh - 32px); overflow: auto; }
+#phone { right: 16px; bottom: 16px; width: 230px; background: #23262b; border-color: #23262b; color: #fff; border-radius: 22px; padding: 16px; }
+h1 { font-size: 18px; margin: 0 0 10px; }
+button { font: inherit; padding: 9px 12px; border-radius: 9px; border: 1px solid var(--line); background: #fff; color: var(--ink); cursor: pointer; }
+button:hover { border-color: var(--main); }
+button:focus-visible, input:focus-visible { outline: 3px solid #6db6c4; outline-offset: 2px; }
+button.main, button[aria-pressed=true] { background: var(--main); border-color: var(--main); color: #fff; }
+.row { display: flex; gap: 8px; margin-bottom: 10px; } .row button { flex: 1; }
+.wide { width: 100%; margin-bottom: 10px; }
+label { display: flex; gap: 8px; align-items: center; margin-bottom: 10px; }
+dl { display: grid; grid-template-columns: 1fr auto; gap: 3px 12px; margin: 0; } dt { color: var(--soft); } dd { margin: 0; font-variant-numeric: tabular-nums; text-align: right; }
+.small { font-size: 14px; color: var(--soft); margin: 10px 0 0; }
+#note { white-space: pre-wrap; overflow-wrap: anywhere; } #note:empty { display: none; }
+.pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.pad button { height: 58px; font-size: 20px; padding: 0; border: 0; background: #3a4048; color: #fff; touch-action: none; user-select: none; }
+.pad button.down { background: #2a8ca0; }
+#phone p { margin: 0 0 10px; }
+[hidden] { display: none !important; }
+@media (max-width: 720px) { #left { width: auto; right: 16px; max-height: 46vh; } }
+</style>
+<script type="importmap">{ "imports": { "three": "/three.module.min.js" } }</script>
+</head>
+<body>
+<section class="card" id="left">
+  <h1>Try the balance bot</h1>
+  <div class="row"><button data-scene="learn">Learn to balance</button><button data-scene="drive">Drive by phone</button></div>
+  <button class="main wide" id="switch">Switch on</button>
+  <div class="row"><button id="nudge">Nudge</button><button id="shove">Shove</button></div>
+  <div class="row"><button id="restart">Restart</button><button id="robot">New robot</button></div>
+  <div class="row"><button data-mode="pid">PID</button><button data-mode="cnn">CNN</button></div>
+  <label><input type="checkbox" id="paws" checked> Paws on</label>
+  <dl>
+    <dt id="triesname">Try</dt><dd id="tries">0</dd>
+    <dt id="skillname">Skill</dt><dd id="skill">0%</dd>
+    <dt>Tilt</dt><dd id="tilt">0°</dd>
+    <dt>Speed</dt><dd id="speed">0 cm/s</dd>
+    <dt>Moved</dt><dd id="moved">0 cm</dd>
+  </dl>
+  <p class="small" id="about"></p>
+  <p class="small" id="note" role="status"></p>
+</section>
+<section class="card" id="phone" hidden>
+  <p id="gap">Nothing in front</p>
+  <div class="pad">
+    <span></span><button data-d=".25" data-t="0" aria-label="Forward">▲</button><span></span>
+    <button data-d="0" data-t="1.5" aria-label="Turn left">◀</button><span></span><button data-d="0" data-t="-1.5" aria-label="Turn right">▶</button>
+    <span></span><button data-d="-.25" data-t="0" aria-label="Back">▼</button><span></span>
+  </div>
+</section>
+<script type="module">
+import * as THREE from "three";
+import { OrbitControls } from "/OrbitControls.js";
+
+const $ = id => document.getElementById(id);
+const say = c => fetch("/do", { method: "POST", body: JSON.stringify(c) }).catch(() => {});
+let now = null;
+
+// ---------- Room. x is forward, y is left, z is up, in metres, as in the simulator
+const view = new THREE.WebGLRenderer({ antialias: true });
+view.setPixelRatio(Math.min(devicePixelRatio, 2)); view.shadowMap.enabled = true; view.shadowMap.type = THREE.PCFSoftShadowMap;
+document.body.prepend(view.domElement);
+const room = new THREE.Scene(); room.background = new THREE.Color("#e9e4da");
+const cam = new THREE.PerspectiveCamera(35, 1, .01, 20); cam.up.set(0, 0, 1); cam.position.set(.42, -.36, .2);
+const orbit = new OrbitControls(cam, view.domElement); orbit.target.set(0, 0, .055); orbit.minDistance = .15; orbit.maxDistance = 2.5; orbit.maxPolarAngle = 1.53;
+room.add(new THREE.HemisphereLight("#ffffff", "#d8d2c8", 2.3));
+const sun = new THREE.DirectionalLight("#fffaf0", 2); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
+Object.assign(sun.shadow.camera, { left: -.5, right: .5, top: .5, bottom: -.5, near: .1, far: 4 }); sun.shadow.bias = -.0004; sun.shadow.normalBias = .0006; room.add(sun, sun.target);
+const paint = (color, more) => new THREE.MeshStandardMaterial({ color, roughness: .75, ...more });
+const add = (shape, material, x, y, z, to = room) => { const m = new THREE.Mesh(shape, material); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; to.add(m); return m; };
+const ball = (r, c, x, y, z, to) => add(new THREE.SphereGeometry(r, 32, 24), paint(c), x, y, z, to);
+{
+  const c = document.createElement("canvas"); c.width = c.height = 512; const g = c.getContext("2d");
+  for (let i = 0; i < 4; i++) {
+    g.fillStyle = ["#c9a578", "#c29d6f", "#cda97d", "#bf996b"][i]; g.fillRect(0, i * 128, 512, 128);
+    g.fillStyle = "#a98658"; g.fillRect(0, i * 128, 512, 2); g.fillRect([90, 350, 210, 440][i], i * 128, 2, 128);
+  }
+  const wood = new THREE.CanvasTexture(c); wood.wrapS = wood.wrapT = THREE.RepeatWrapping; wood.repeat.set(12, 12); wood.colorSpace = THREE.SRGBColorSpace; wood.anisotropy = 8;
+  add(new THREE.PlaneGeometry(8, 8), new THREE.MeshStandardMaterial({ map: wood, roughness: .8 }), 0, 0, 0).castShadow = false;
+}
+
+// ---------- Robot
+function stl(buffer) {
+  const d = new DataView(buffer), n = d.getUint32(80, true), p = new Float32Array(n * 9);
+  for (let i = 0; i < n; i++) for (let k = 0; k < 9; k++) p[i * 9 + k] = d.getFloat32(84 + i * 50 + 12 + k * 4, true) / 1000;
+  const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.BufferAttribute(p, 3)); g.computeVertexNormals(); return g;
+}
+const load = async name => stl(await (await fetch("/meshes/" + name)).arrayBuffer());
+const facts = await (await fetch("/robot")).json();
+const bot = new THREE.Group(); room.add(bot); let paws; const wheels = [];
+await Promise.all(facts.look.map(async ([file, color]) => {
+  const m = add(await load(file), paint(color, { roughness: .6 }), 0, 0, -facts.wheel, bot); if (file == "bumpers.stl") paws = m;
+}));
+const tyre = await load("wheel.stl");
+for (const s of [1, -1]) { // left, right
+  const spin = new THREE.Group(); spin.position.set(0, s * facts.side, 0); bot.add(spin); wheels.push(spin);
+  add(tyre, paint("#2b2c2e", { roughness: .9 }), 0, 0, 0, spin).rotation.z = s > 0 ? 0 : Math.PI;
+}
+const paper = document.createElement("canvas"); paper.width = 256; paper.height = 140; const pen = paper.getContext("2d"), ink = new THREE.CanvasTexture(paper); ink.colorSpace = THREE.SRGBColorSpace;
+const glass = new THREE.Mesh(new THREE.PlaneGeometry(.0225, .0123), new THREE.MeshBasicMaterial({ map: ink })); glass.rotation.set(Math.PI / 2, Math.PI / 2, 0, "XYZ"); glass.position.set(.0262, 0, .0525 - facts.wheel); bot.add(glass);
+let shown; const write = text => {
+  if (text == shown) return; shown = text; pen.fillStyle = "#0b1020"; pen.fillRect(0, 0, 256, 140); pen.fillStyle = "#7fe3ff"; pen.textAlign = "center"; pen.textBaseline = "middle";
+  pen.font = `bold ${text.length > 7 ? 42 : 58}px system-ui, sans-serif`; pen.fillText(text, 128, 74); ink.needsUpdate = true;
+};
+
+// ---------- Teddy
+const teddy = new THREE.Group(), [tx, ty] = facts.toy; teddy.position.set(tx, ty, 0); room.add(teddy);
+ball(.052, "#a9744a", 0, 0, .05, teddy); ball(.036, "#d9b48a", -.021, 0, .05, teddy); ball(.04, "#a9744a", -.002, 0, .125, teddy); ball(.017, "#d9b48a", -.036, 0, .117, teddy); ball(.006, "#33241a", -.052, 0, .121, teddy);
+for (const s of [1, -1]) {
+  ball(.015, "#a9744a", 0, s * .031, .157, teddy); ball(.0045, "#1d1612", -.035, s * .015, .137, teddy); ball(.018, "#a9744a", -.018, s * .046, .072, teddy); ball(.021, "#a9744a", -.034, s * .032, .02, teddy);
+}
+
+// ---------- Live
+let last = new THREE.Vector3(), moved = new THREE.Vector3(), scene;
+function show(s) {
+  now = s; const q = s.q; bot.position.set(q[0], q[1], q[2]); bot.quaternion.set(q[4], q[5], q[6], q[3]);
+  wheels[0].rotation.y = q[7] + q[8]; wheels[1].rotation.y = q[9] + q[10]; if (paws) paws.visible = s.paws;
+  const drive = s.scene == "drive"; teddy.visible = drive; $("phone").hidden = !drive;
+  if (s.scene != scene) { scene = s.scene; const [x, y, z] = drive ? [-.15, -1.25, .55] : [.45, -.3, .2]; orbit.target.set(q[0] + (drive ? .2 : 0), q[1], .055); cam.position.set(q[0] + x, q[1] + y, z); }
+  else { moved.set(q[0], q[1], 0).sub(last); orbit.target.add(moved); cam.position.add(moved); }
+  last.set(q[0], q[1], 0); sun.target.position.copy(last); sun.position.set(q[0] + .5, q[1] - .5, 1.4);
+  for (const b of document.querySelectorAll("[data-scene]")) b.setAttribute("aria-pressed", b.dataset.scene == s.scene);
+  for (const b of document.querySelectorAll("[data-mode]")) b.setAttribute("aria-pressed", b.dataset.mode == s.mode);
+  $("switch").textContent = s.on ? "Switch off" : "Switch on"; $("paws").checked = s.paws;
+  $("tries").textContent = s.tries; $("skill").textContent = Math.round(s.skill * 100) + "%"; for (const i of ["tries", "triesname", "skill", "skillname"]) $(i).hidden = drive;
+  $("tilt").textContent = s.tilt.toFixed(1) + "°"; $("speed").textContent = s.speed + " cm/s"; $("moved").textContent = s.moved + " cm";
+  $("gap").textContent = s.gap < 0 ? "Nothing in front" : s.gap + " cm in front" + (s.stop ? ": stop" : "");
+  $("about").textContent = drive ? "Hold a button, or use the arrow keys. It should stop before it reaches the teddy." : "A demonstration: it starts with weak settings and gets stronger with each try. To really train the CNN, run train.py.";
+  $("note").textContent = s.note;
+  write(!s.on ? "" : drive ? (s.stop ? "STOP" : s.gap < 0 ? "-- cm" : s.gap + " cm") : s.steady ? "BALANCED" : "TRY " + s.tries);
+}
+const live = new EventSource("/live"); live.onmessage = e => show(JSON.parse(e.data));
+live.onerror = () => { $("note").textContent = "The program has stopped. Start it again: python tryit.py"; };
+
+// ---------- Buttons
+for (const b of document.querySelectorAll("[data-scene]")) b.onclick = () => say({ do: "scene", value: b.dataset.scene });
+for (const b of document.querySelectorAll("[data-mode]")) b.onclick = () => say({ do: "mode", value: b.dataset.mode });
+for (const i of ["switch", "restart", "robot"]) $(i).onclick = () => say({ do: i });
+for (const i of ["nudge", "shove"]) $(i).onclick = () => say({ do: i, back: true });
+$("paws").onchange = e => say({ do: "paws", value: e.target.checked });
+const held = new Map(), keys = { ArrowUp: [.25, 0], ArrowDown: [-.25, 0], ArrowLeft: [0, 1.5], ArrowRight: [0, -1.5] };
+const send = () => { let d = 0, t = 0; for (const [x, y] of held.values()) { d += x; t += y; } say({ do: "drive", d, t }); };
+const hold = (k, v) => { if (!held.has(k)) { held.set(k, v); send(); } }, drop = k => { if (held.delete(k)) send(); };
+setInterval(() => held.size && send(), 200);
+for (const b of document.querySelectorAll(".pad button")) {
+  const v = [+b.dataset.d, +b.dataset.t], off = () => { b.classList.remove("down"); drop(b); };
+  b.onpointerdown = e => { b.setPointerCapture(e.pointerId); b.classList.add("down"); hold(b, v); }; b.onpointerup = b.onpointercancel = b.onlostpointercapture = b.onblur = off;
+  b.onkeydown = e => { if (e.key == " " || e.key == "Enter") { e.preventDefault(); b.classList.add("down"); hold(b, v); } }; b.onkeyup = off;
+}
+addEventListener("keydown", e => { if (keys[e.key] && now?.scene == "drive") { e.preventDefault(); hold(e.key, keys[e.key]); } });
+addEventListener("keyup", e => drop(e.key)); addEventListener("blur", () => { for (const k of [...held.keys()]) drop(k); });
+
+const size = () => { view.setSize(innerWidth, innerHeight); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); }; addEventListener("resize", size); size();
+view.setAnimationLoop(() => { orbit.update(); view.render(room, cam); });
+</script>
+</body>
+</html>

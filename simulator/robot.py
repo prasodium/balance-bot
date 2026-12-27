@@ -86,6 +86,7 @@ def xml(cfg, sliders=None, plain=True):
       <site name="imu" pos="{ix} {iy} {iz-r}"/>
       {wheels}
     </body>
+    {cfg.get("scenery", "")}
   </worldbody>
   <actuator>{motors}{extra}</actuator>
   <sensor>

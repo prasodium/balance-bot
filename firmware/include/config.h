@@ -56,4 +56,4 @@
 // Power
 #define MOTOR_VOLTS   6.0f      // the motors never get more than this on average
 #define BATTERY_LOW   6.4f      // two cells at 3.2 V each: the motors stop
-#define STOP_DISTANCE 12        // cm: it won't drive forward into something closer than this
+#define STOP_DISTANCE 25        // cm: it won't drive forward into something closer than this. It rolls on for about 7 cm

@@ -4,7 +4,7 @@ A small two-wheel robot that balances itself, with an ESP32-S3, two N20 encoder 
 
 ![The robot](design/pictures/robot.png)
 
-> **Status: in progress.** The robot hasn't been built. The 3D files are drafts, so don't print them yet (see [design/README.md](design/README.md)).
+> **Status: in progress.** The robot hasn't been built. The simulator and the balancing code already use the newest body (black and white, with paws and a bow). The files in `design/`, `docs/build.md`, `docs/parts.md` and `docs/wiring.md` still show the older one. The 3D files are drafts, so don't print them yet (see [design/README.md](design/README.md)).
 
 ## One code, two places
 
@@ -31,16 +31,35 @@ python -m pip install -r requirements.txt
 ```
 
 ```bash
+python tryit.py
+```
+
+Your browser opens a page where you can switch the robot on, push it, and drive it. The first start can take a minute or two, because it compiles the robot's code. It runs only on your computer. Stop it with Ctrl+C.
+
+![The Try it page](docs/try-it.png)
+
+| Scene | What happens |
+|---|---|
+| Learn to balance | It starts leaning on a paw. Switch it on: it tries, fails and tries again until it balances. Then nudge or shove it. This is a demonstration that makes the gains stronger with each try. `train.py` does the real learning |
+| Drive by phone | Hold the buttons or the arrow keys. It should stop before it reaches the teddy |
+
+You can also switch between PID and CNN, take the paws off, or get a new robot with slightly different parts.
+
+## The engineer's window
+
+This one has sliders for the PID gains.
+
+```bash
 python play.py
 ```
 
-On a Mac, use `mjpython play.py`. The first start can take a minute or two, because it compiles the robot's code.
+On a Mac, use `mjpython play.py`.
 
 ![The simulator window](docs/simulator.png)
 
 ## Change the code and watch
 
-1. Leave `play.py` running.
+1. Leave `tryit.py` or `play.py` running.
 2. Open `firmware/lib/brain/brain.cpp` or `settings.h` and change something. A good first try: in `pid()`, put `0 *` in front of `g.kd`.
 3. Save. Within a second or two the simulated robot runs your new code. If your change has a mistake in it, the terminal shows it and the old code keeps running.
 
@@ -91,26 +110,30 @@ By default the PID balances and the CNN learns to improve on it. To make the CNN
 
 How many of 300 simulated robots, each a little different, stayed balanced. A robot lying on its bumper doesn't count. "Within" is how close to their spot 9 out of 10 of the balancing robots stayed.
 
-| Test, with bumpers | PID | CNN |
+| Test, with paws (bumpers) | PID | CNN |
 |---|---|---|
-| Stand still for 10 s | 300, within 5 cm | 300, within 27 cm |
-| Get up from a bumper | 300, within 5 cm | 300, within 19 cm |
-| Recover from a 0.2 m/s knock | 300, within 6 cm | 300, within 22 cm |
-| Recover from a 0.4 m/s knock | 224, within 9 cm | 292, within 21 cm |
-| Drive at 0.25 m/s | 289, within 10 cm | 293, within 5 cm |
+| Stand still for 10 s | 300, within 4 cm | 300, within 24 cm |
+| Get up from a paw | 300, within 4 cm | 300, within 15 cm |
+| Recover from a 0.2 m/s knock | 299, within 6 cm | 300, within 15 cm |
+| Recover from a 0.4 m/s knock | 195, within 8 cm | 283, within 15 cm |
+| Drive at 0.25 m/s | 287, within 18 cm | 297, within 5 cm |
 
-| Test, without bumpers | PID | CNN |
+| Test, without paws | PID | CNN |
 |---|---|---|
-| Stand still for 10 s | 300, within 5 cm | 300, within 29 cm |
-| Let go while leaning 6 degrees | 300, within 4 cm | 300, within 20 cm |
-| Recover from a 0.2 m/s knock | 300, within 7 cm | 299, within 21 cm |
-| Recover from a 0.4 m/s knock | 300, within 8 cm | 263, within 21 cm |
-| Drive at 0.25 m/s | 300, within 18 cm | 277, within 3 cm |
+| Stand still for 10 s | 300, within 4 cm | 300, within 23 cm |
+| Let go while leaning 6 degrees | 300, within 4 cm | 300, within 15 cm |
+| Recover from a 0.2 m/s knock | 300, within 6 cm | 300, within 15 cm |
+| Recover from a 0.4 m/s knock | 300, within 7 cm | 288, within 15 cm |
+| Drive at 0.25 m/s | 300, within 19 cm | 295, within 4 cm |
 
-With bumpers, the CNN recovers better from hard knocks. The PID stands stiller, and is more reliable without bumpers. The firmware compiles for the ESP32-S3, but it hasn't run on a real robot.
+The CNN drives better and, with paws, recovers better from hard knocks. The PID stands closer to its spot.
+
+**Known problem:** after a hard knock with the paws on, the robot can end up leaning on a paw and speeding away at up to about 0.9 m/s with its motors on. In one test of the PID this happened to 82 of 300 simulated robots. The program doesn't stop this yet, so keep a hand near the switch and test on the floor.
+
+The firmware compiles for the ESP32-S3, but it hasn't run on a real robot.
 
 ## How real is the simulator?
 
 It gives the brain the same raw readings the real sensors give: noisy gyro and accelerometer, whole encoder counts and a slightly wrong balance point. Each simulated robot also differs a little in weight, motor strength, friction, battery, gear play and delay, so the code can't rely on perfect parts.
 
-It still isn't your robot. Its weight comes from the 3D design, and its motor figures are typical ones, not yours. Expect to correct [a few figures](docs/match-your-robot.md) and tune again. It doesn't simulate Wi-Fi, the display, the distance sensor or the program in `main.cpp`.
+It still isn't your robot. Its weight comes from the 3D design, and its motor figures are typical ones, not yours. Expect to correct [a few figures](docs/match-your-robot.md) and tune again. It doesn't simulate Wi-Fi, the display or the program in `main.cpp`. The page in `tryit.py` imitates the distance sensor in a simple way.

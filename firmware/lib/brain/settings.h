@@ -3,7 +3,7 @@
 
 constexpr float DT = 0.005f;              // seconds between steps: 200 times a second
 constexpr float WHEEL_RADIUS = 0.021f;    // m. Your 42 mm wheel
-constexpr float TRACK = 0.0986f;          // m between the middles of the two wheels
+constexpr float TRACK = 0.0965f;          // m between the middles of the two wheels
 constexpr float COUNTS_PER_TURN = 840.0f; // encoder counts for one turn of the wheel. MEASURE YOURS
 
 // Working out the tilt: the gyro does the fast part, the accelerometer slowly corrects it
