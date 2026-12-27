@@ -170,7 +170,7 @@ static const char *say(const Brain &b) {
   if (!gyro_ready) return "Keep it still";
   if (volts < BATTERY_LOW) return volts < 4 ? "Battery off" : "Battery low";
   if (calibrating) return "Measuring";
-  if (b.stuck) return "Stuck: press Stop";
+  if (b.stuck) return b.away ? "Ran off: press Stop" : "Stuck: press Stop";
   return b.running ? "Balancing" : b.armed ? "Hold it upright" : "Stopped";
 }
 static void web_start() {

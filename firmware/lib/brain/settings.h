@@ -27,6 +27,10 @@ constexpr float STOP_TIME = 0.30f;        // s
 constexpr float STUCK_POWER = 0.50f;      // share of the motor's power
 constexpr float STUCK_SPEED = 0.03f;      // m/s at the wheel
 constexpr float STUCK_TIME = 1.0f;        // s
+// Running away: it goes much faster or slower than it was asked to, for example leaning on a paw after a hard knock.
+// The motors stay off until Stop and Start here too.
+constexpr float AWAY_SPEED = 0.40f;       // m/s of difference
+constexpr float AWAY_TIME = 0.60f;        // s. In simulation, robots that recover need up to 0.55
 constexpr float START_TILT = 0.26f;       // rad (15 degrees): it starts again only when held this upright...
 constexpr float START_TIME = 0.80f;       // s ...and this long without moving
 

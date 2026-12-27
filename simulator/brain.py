@@ -85,7 +85,7 @@ class Brains:
 
     def ask(self, drive=0.0, turn=0.0): d, t = arr(drive, self.n), arr(turn, self.n); self.lib.brains_ask(self.b, self.n, ptr(d), ptr(t))
     def arm(self, on): self.lib.brains_arm(self.b, self.n, int(on))
-    def stuck(self): return bool(self.lib.brain_stuck(self.b))      # the first robot's
+    def stuck(self): return self.lib.brain_stuck(self.b)      # the first robot's: 0 no, 1 a wheel was blocked, 2 it ran away
     def sense(self, raw): v = [arr(x, self.n) for x in raw]; self.lib.brains_sense(self.b, self.n, *map(ptr, v))
     def seen(self): self.lib.brains_seen(self.b, self.n, ptr(self.see)); return self.see
 

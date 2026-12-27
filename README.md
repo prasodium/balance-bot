@@ -115,7 +115,7 @@ How many of 300 simulated robots, each a little different, stayed balanced. A ro
 | Stand still for 10 s | 300, within 4 cm | 300, within 24 cm |
 | Get up from a paw | 300, within 4 cm | 300, within 15 cm |
 | Recover from a 0.2 m/s knock | 299, within 6 cm | 300, within 15 cm |
-| Recover from a 0.4 m/s knock | 195, within 8 cm | 283, within 15 cm |
+| Recover from a 0.4 m/s knock | 195, within 8 cm | 282, within 15 cm |
 | Drive at 0.25 m/s | 287, within 18 cm | 297, within 5 cm |
 
 | Test, without paws | PID | CNN |
@@ -128,7 +128,7 @@ How many of 300 simulated robots, each a little different, stayed balanced. A ro
 
 The CNN drives better and, with paws, recovers better from hard knocks. The PID stands closer to its spot.
 
-**Known problem:** after a hard knock with the paws on, the robot can end up leaning on a paw and speeding away at up to about 0.9 m/s with its motors on. In one test of the PID this happened to 82 of 300 simulated robots. The program doesn't stop this yet, so keep a hand near the switch and test on the floor.
+**Runaway cutoff:** after a hard knock with the paws on, the robot can end up leaning on a paw and speeding away. The program now cuts the motors after 0.6 s of that. In simulation this stopped every runaway, within about 60 cm, and hardly changed the results above. It hasn't been tested on a real robot, so keep a hand near the switch and test on the floor.
 
 The firmware compiles for the ESP32-S3, but it hasn't run on a real robot.
 

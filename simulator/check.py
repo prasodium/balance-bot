@@ -39,15 +39,32 @@ def blocked(mode, degrees, side=None):
         l, r = q.step(raw); on = abs(l[0]) + abs(r[0]) > 0
         if cut is None: cut = t * robot.DT if not on else None
         else: stays &= not on
+    return cut, cut is not None and cut < 2.5 and stays and restarts(q, raw)
+
+def restarts(q, raw):
+    """After such a cut it must need Stop and Start."""
     again = True
     if q.stuck():
         up = [0, 0, 9.81, raw[3], raw[4]]; go = lambda s: [q.step(up) for _ in range(int(s / robot.DT))]
         go(2); again = q.look()["running"][0] == 0; q.arm(0); go(.1); q.arm(1); go(2); again &= q.look()["running"][0] == 1
-    return cut, cut is not None and cut < 2.5 and stays and again
+    return again
+
+def runs_away(mode, way):
+    """Seconds until the motors are cut when it leans one way on a paw and speeds off the other way."""
+    q = brain.Brains(1, mode); a = np.radians(9) * -way; raw = [0, -9.81 * np.sin(a), 9.81 * np.cos(a), 0, 0]; q.start([0], np.zeros(1)); cut = None; stays = True
+    for t in range(int(10 / robot.DT)):
+        if cut is None: raw[3] += way * .7 * robot.DT / (2 * np.pi * L.brain_wheel_radius()) * L.brain_counts(); raw[4] = raw[3]
+        l, r = q.step(raw); on = abs(l[0]) + abs(r[0]) > 0
+        if cut is None: cut = t * robot.DT if not on else None
+        else: stays &= not on
+    return cut, cut is not None and cut < 1 and q.stuck() == 2 and stays and restarts(q, raw)
 
 for name, mode in (("PID", brain.PID), ("CNN", brain.CNN)):
     r = [blocked(mode, d, s) for d, s in ((12, None), (-12, None), (20, None), (-20, None), (12, 0), (12, 1), (35, None))]
     check(f"{name} cuts the motors when a wheel is blocked, and stays off", all(x[1] for x in r), "after " + ", ".join("never" if x[0] is None else f"{x[0]:.1f}" for x in r) + " s")
+for name, mode in (("PID", brain.PID), ("CNN", brain.CNN)):
+    r = [runs_away(mode, w) for w in (1, -1)]
+    check(f"{name} cuts the motors when it runs away, and stays off", all(x[1] for x in r), "after " + ", ".join("never" if x[0] is None else f"{x[0]:.1f}" for x in r) + " s")
 for name, mode in (("PID", brain.PID), ("CNN", brain.CNN)):
     r = report(mode, n=60, log=lambda s: None); hard = "Recover from a 0.4 m/s knock"; worst = min((q for q in r if q != hard), key=lambda q: r[q][0])
     check(f"{name} balances", r[worst][0] > .9, f"worst: {worst}, {r[worst][0]:.0%}. A hard 0.4 m/s knock isn't part of this check: {r[hard][0]:.0%}")

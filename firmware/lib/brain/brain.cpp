@@ -16,7 +16,7 @@ void brain_init(Brain &b) {
 void brain_reset(Brain &b) {
   b.running = false; b.fresh = true; b.timer = 0;
   b.trim = b.command = b.goal_speed = 0;
-  b.wheel_left = b.wheel_right = b.stuck_left = b.stuck_right = 0;
+  b.wheel_left = b.wheel_right = b.stuck_left = b.stuck_right = b.away_time = 0;
   memset(b.hist, 0, sizeof b.hist);
 }
 
@@ -82,21 +82,23 @@ float brain_mix(const Brain &b, float cnn) { return limit(CNN_BASE * pid(b) + CN
 
 float brain_think(const Brain &b) { return b.mode == MODE_CNN ? brain_mix(b, cnn_forward(b.hist)) : pid(b); }
 
-// Counts up while a wheel is blocked and down while it isn't, so short jerks don't hide a blocked wheel
+// Counts up while something is wrong and down while it isn't, so short jerks don't hide it
+static bool lasts(float &timer, bool wrong, float time) {
+  timer = wrong ? timer + DT : (timer > DT ? timer - DT : 0);
+  return timer > time;
+}
 static bool blocked(float &timer, float power, float speed) {
-  bool now = fabsf(power) > STUCK_POWER && fabsf(speed) < STUCK_SPEED;
-  timer = now ? timer + DT : (timer > DT ? timer - DT : 0);
-  return timer > STUCK_TIME;
+  return lasts(timer, fabsf(power) > STUCK_POWER && fabsf(speed) < STUCK_SPEED, STUCK_TIME);
 }
 
-// 3. Share it between the wheels, and cut the motors when it has fallen, is stuck or was picked up
+// 3. Share it between the wheels, and cut the motors when it has fallen, is stuck, runs away or was picked up
 Motors brain_act(Brain &b, float command) {
   bool upright = fabsf(b.tilt) < START_TILT && fabsf(b.rate) < 0.5f;
   if (b.running) {
     b.timer = fabsf(b.speed) > STOP_SPEED ? b.timer + DT : 0;
     if (!b.armed || fabsf(b.tilt) > STOP_TILT || b.timer > STOP_TIME) { b.running = false; b.timer = 0; }
   } else {
-    if (!b.armed) b.stuck = false;
+    if (!b.armed) b.stuck = b.away = false;
     b.timer = b.armed && !b.stuck && upright ? b.timer + DT : 0;
     if (b.timer > START_TIME) { brain_reset(b); b.running = true; }     // the next reading becomes its new spot
   }
@@ -105,7 +107,8 @@ Motors brain_act(Brain &b, float command) {
   float t = limit(TURN_GAIN * (b.goal_heading - b.heading), TURN_LIMIT);
   Motors m = {limit(b.command - t, 1), limit(b.command + t, 1)};
   bool l = blocked(b.stuck_left, m.left, b.wheel_left), r = blocked(b.stuck_right, m.right, b.wheel_right);
-  if (l || r) { b.stuck = true; b.running = false; b.timer = b.command = 0; return {0, 0}; }
+  b.away = lasts(b.away_time, fabsf(b.speed - b.goal_speed) > AWAY_SPEED, AWAY_TIME);
+  if (l || r || b.away) { b.stuck = true; b.running = false; b.timer = b.command = 0; return {0, 0}; }
   return m;
 }
 

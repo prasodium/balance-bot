@@ -29,7 +29,7 @@ class World:
     def __init__(self, seed=None):
         self.todo = queue.Queue(); self.fresh = threading.Condition(); self.now = "{}"; self.count = 0
         self.seed = int(time.time()) if seed is None else seed; self.stop_cm = stop_distance()
-        self.scene, self.mode, self.paws, self.note = "learn", brain.PID, True, ""
+        self.scene, self.mode, self.paws, self.note, self.note_ends = "learn", brain.PID, True, "", 0
         self.code = brain.stamp(); self.build()
 
     def build(self):
@@ -41,7 +41,7 @@ class World:
 
     def restart(self):
         """Back to the start of the scene: leaning on a paw and switched off, or standing and ready to drive."""
-        self.t = self.tries = 0; self.on = self.scene == "drive"; self.place()
+        self.t = self.tries = 0; self.note_ends = min(self.note_ends, .01); self.on = self.scene == "drive"; self.place()
         if self.on: self.tries = 1
 
     def place(self):
@@ -91,6 +91,9 @@ class World:
         lying = slow or not self.running or abs(s.true_tilt[0]) > s.rest - math.radians(1.5) or (self.skill < 1 and abs(s.x[0]) > .4)
         self.down = self.down + robot.DT if self.on and lying else 0.0; self.up = self.up + robot.DT if self.on and lean < 6 and self.running else 0.0
         if self.up > .5 and self.skill < 1: self.age = 0; self.skill = min(1, self.skill + robot.DT / 6); self.b.set_gains(self.gains * self.skill)       # and with practice
+        why = self.b.stuck() if self.on else 0
+        if why: self.note = ("It was speeding away" if why == 2 else "A wheel was blocked") + ", so the motors were cut. Here it starts again by itself. The real robot stays off until you press Stop, then Start."; self.note_ends = self.t + 8
+        elif self.note_ends and self.t > self.note_ends: self.note = ""; self.note_ends = 0
         if self.down > 1.2: self.tries += 1; self.place()
         self.last = dict(q=[round(float(v), 5) for v in s.state[0, 1:1 + s.nq]], scene=self.scene, mode="cnn" if self.mode == brain.CNN else "pid", paws=self.paws, on=self.on, tries=self.tries,
                          skill=round(self.skill, 2), steady=self.up > 1.5, tilt=round(math.degrees(s.lean[0]), 1), speed=round(float(s.true_speed[0]) * 100), moved=round(float(s.x[0]) * 100),

@@ -27,7 +27,8 @@ struct Brain {
 
   // What it works out
   bool running;
-  bool stuck;            // cut off because a wheel was blocked. Only armed = false clears it
+  bool stuck;            // cut off because a wheel was blocked or it ran away. Only armed = false clears it
+  bool away;             // the reason was running away
   float tilt, rate;      // rad, rad/s
   float pos, speed;      // m, m/s over the floor
   float heading;         // m, how far the right wheel is ahead of the left
@@ -40,6 +41,7 @@ struct Brain {
   float home, home_heading, timer;
   float last_left, last_right, wheel_left, wheel_right;     // encoder counts, and each wheel's own speed in m/s
   float stuck_left, stuck_right;                            // s that each wheel has been blocked
+  float away_time;       // s that it has been running away
   float hist[5][16];     // what the CNN sees: 5 signals, last 16 readings
 };
 

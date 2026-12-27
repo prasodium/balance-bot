@@ -44,6 +44,7 @@ The program is meant to cut the motors when:
 
 - it leans past 29 degrees
 - a wheel gets more than half power but barely turns for a second. The display says "Stuck: press Stop". It stays off until you press **Stop**, then **Start**
+- it speeds away: for 0.6 s it goes at least 0.4 m/s faster or slower than you asked. The display says "Ran off: press Stop", and it also stays off until **Stop**, then **Start**. It can still roll about 60 cm before it stops
 - it's picked up
 - the battery is low
 - the motion sensor stops answering
