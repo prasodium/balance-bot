@@ -34,6 +34,8 @@ Then lean it forward quickly: the tilt must jump up at once and not dip first. I
 
 Stopped, hold the robot where it just balances and press **Set balance point**, or hold its button for 3 seconds. Keep it steady for a second. It remembers this.
 
+If the display's picture sits 2 dots to the side or shows noise at the edge, set `OLED_SH1106` to 0 in `firmware/include/config.h` and upload again.
+
 ## 5. Let it balance
 
 1. Fit the training bumpers.
@@ -61,7 +63,7 @@ Test each of these yourself before you rely on it. **If it falls or gets stuck a
 
 Drive her as an ordinary car on two ball casters. She doesn't balance in this mode, so it's also an easy way to test the motors and the phone page first.
 
-1. Press **Stop**, switch the power off and take the paws off. Push a ball caster into the pocket in each paw, ball down, and hold it with its own two small screws from above. Bolt the paws back on and switch her on again. The paws in `design/` are still the older ones without these pockets.
+1. Press **Stop**, switch the power off and take the paws off. Push a ball caster into the pocket in each paw, ball down, and hold it with its own two small screws from above. Bolt the paws back on and switch her on again. The balls sit about 0.3 mm higher than the wheels, so the wheels always carry her.
 2. Put her on the floor and press **Car**. It only changes while she's stopped.
 3. Press **Start**. After about a second the display says "Driving", and you can use the drag pad.
 

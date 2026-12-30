@@ -1,8 +1,8 @@
 {
  "title": "Try it",
- "about": "Watch it learn to balance, then drive it. A simple controller stands in for the CNN",
+ "about": "Watch it learn to balance, then drive it, balancing or as a car. A simple controller stands in for the CNN",
  "show": "world",
- "format": "4.159",
+ "format": "4.160",
  "physics": 8,
  "result": "simulated",
  "place": "living_room",
@@ -25,7 +25,7 @@
    "at": [
     0,
     "-1.65 mm",
-    "-1 mm"
+    "1 mm"
    ],
    "turn": [
     "90 deg",
@@ -167,7 +167,7 @@
      ],
      "force": [
       0,
-      "0.8 N",
+      "-0.8 N",
       0
      ],
      "button": "Switch it on",
@@ -205,7 +205,17 @@
      ],
      "button": "Shove it over"
     }
-   ]
+   ],
+   "joints": {
+    "front_caster": {
+     "start": "7 mm",
+     "friction": "60 N"
+    },
+    "back_caster": {
+     "start": "7 mm",
+     "friction": "60 N"
+    }
+   }
   },
   {
    "title": "Drive by phone",
@@ -501,7 +511,329 @@
      "button": "Turn right",
      "hand": false
     }
-   ]
+   ],
+   "joints": {
+    "front_caster": {
+     "start": "7 mm",
+     "friction": "60 N"
+    },
+    "back_caster": {
+     "start": "7 mm",
+     "friction": "60 N"
+    }
+   }
+  },
+  {
+   "title": "Drive as a car",
+   "duration": "11 s",
+   "expect": [
+    "design stays upright"
+   ],
+   "inputs": [
+    "38 mm <= wheel.d <= 50 mm"
+   ],
+   "camera": {
+    "from": [
+     "52 deg",
+     "13 deg"
+    ],
+    "at": [
+     "75 mm",
+     "-70 mm",
+     "45 mm"
+    ],
+    "span": "560 mm"
+   },
+   "props": {
+    "phone": {
+     "at": [
+      "243 mm",
+      "-30 mm",
+      "34 mm"
+     ],
+     "turn": [
+      "55 deg",
+      0,
+      "48 deg"
+     ],
+     "fixed": true,
+     "shapes": [
+      {
+       "box": [
+        "72 mm",
+        "76 mm",
+        "8 mm"
+       ],
+       "round": "3 mm",
+       "color": "#23262b",
+       "finish": "gloss"
+      }
+     ]
+    },
+    "k_up": {
+     "on": "phone",
+     "at": [
+      "0 mm",
+      "22 mm",
+      "4.2 mm"
+     ],
+     "shapes": [
+      {
+       "box": [
+        "19 mm",
+        "19 mm",
+        "1 mm"
+       ],
+       "round": "0.4 mm",
+       "color": "#1f7a8c",
+       "ink": "#ffffff",
+       "text": "▲"
+      }
+     ]
+    },
+    "k_down": {
+     "on": "phone",
+     "at": [
+      "0 mm",
+      "-22 mm",
+      "4.2 mm"
+     ],
+     "shapes": [
+      {
+       "box": [
+        "19 mm",
+        "19 mm",
+        "1 mm"
+       ],
+       "round": "0.4 mm",
+       "color": "#1f7a8c",
+       "ink": "#ffffff",
+       "text": "▼"
+      }
+     ]
+    },
+    "k_left": {
+     "on": "phone",
+     "at": [
+      "-23 mm",
+      "0 mm",
+      "4.2 mm"
+     ],
+     "shapes": [
+      {
+       "box": [
+        "19 mm",
+        "19 mm",
+        "1 mm"
+       ],
+       "round": "0.4 mm",
+       "color": "#1f7a8c",
+       "ink": "#ffffff",
+       "text": "◀"
+      }
+     ]
+    },
+    "k_right": {
+     "on": "phone",
+     "at": [
+      "23 mm",
+      "0 mm",
+      "4.2 mm"
+     ],
+     "shapes": [
+      {
+       "box": [
+        "19 mm",
+        "19 mm",
+        "1 mm"
+       ],
+       "round": "0.4 mm",
+       "color": "#1f7a8c",
+       "ink": "#ffffff",
+       "text": "▶"
+      }
+     ]
+    },
+    "teddy": {
+     "model": "teddy",
+     "size": [
+      "120 mm",
+      "105 mm",
+      "150 mm"
+     ],
+     "at": [
+      "-10 mm",
+      "-480 mm",
+      0
+     ],
+     "turn": [
+      0,
+      0,
+      "40 deg"
+     ]
+    }
+   },
+   "electronics": {
+    "sensors": {
+     "gap": {
+      "distance": [
+       "sensor",
+       0,
+       "-13 mm",
+       0
+      ],
+      "toward": [
+       0,
+       -1,
+       0
+      ],
+      "reach": "2 m",
+      "beam": "15 deg",
+      "pointer": true
+     },
+     "up": {
+      "touch": "k_up"
+     },
+     "dn": {
+      "touch": "k_down"
+     },
+     "lf": {
+      "touch": "k_left"
+     },
+     "rt": {
+      "touch": "k_right"
+     }
+    },
+    "loop": {
+     "on": "1",
+     "skill": "1",
+     "pace": "smooth(((since(up > 0.1 N) < 1.6 s) * (gap > 24 cm) - max((since(dn > 0.1 N) < 0.8 s), 0.5 * (gap < 9 cm))) * 0.12 m/s, 0.15 s)",
+     "bend": "bend + smooth(((since(rt > 0.1 N) < 0.6 s) - (since(lf > 0.1 N) < 0.6 s)) * 400 deg/s, 0.1 s) * dt",
+     "cm": "gap / 1 cm",
+     "go": "1",
+     "cmd": "pace",
+     "spin": "cmd / (wheel.d / 2) * 1 rad"
+    },
+    "outputs": [
+     {
+      "motor": "wheel_right",
+      "speed": "spin - yaw",
+      "most": "0.05 N·m",
+      "when": "go"
+     },
+     {
+      "motor": "wheel_left",
+      "speed": "-spin - yaw",
+      "most": "0.05 N·m",
+      "when": "go"
+     },
+     {
+      "change": "light",
+      "when": "on",
+      "glow": 1,
+      "color": "#ff9f2e"
+     },
+     {
+      "change": "light",
+      "when": "steady",
+      "glow": 1,
+      "color": "#34c759"
+     },
+     {
+      "screen": "screen",
+      "text": "{cm} cm"
+     },
+     {
+      "screen": "screen",
+      "when": "gap < 24 cm",
+      "text": "STOP"
+     }
+    ]
+   },
+   "steps": [
+    {
+     "t": "1 s",
+     "for": "0.15 s",
+     "push": [
+      "k_up",
+      0,
+      0,
+      "0.5 mm"
+     ],
+     "force": [
+      0,
+      "0.3 N",
+      "-0.5 N"
+     ],
+     "button": "Forward",
+     "hand": false
+    },
+    {
+     "t": "4 s",
+     "for": "0.15 s",
+     "push": [
+      "k_down",
+      0,
+      0,
+      "0.5 mm"
+     ],
+     "force": [
+      0,
+      "0.3 N",
+      "-0.5 N"
+     ],
+     "button": "Back up",
+     "hand": false
+    },
+    {
+     "t": "6 s",
+     "for": "0.15 s",
+     "push": [
+      "k_left",
+      0,
+      0,
+      "0.5 mm"
+     ],
+     "force": [
+      0,
+      "0.3 N",
+      "-0.5 N"
+     ],
+     "button": "Turn left",
+     "hand": false
+    },
+    {
+     "t": "8 s",
+     "for": "0.15 s",
+     "push": [
+      "k_right",
+      0,
+      0,
+      "0.5 mm"
+     ],
+     "force": [
+      0,
+      "0.3 N",
+      "-0.5 N"
+     ],
+     "button": "Turn right",
+     "hand": false
+    }
+   ],
+   "joints": {
+    "front_caster": {
+     "friction": "60 N"
+    },
+    "back_caster": {
+     "friction": "60 N"
+    }
+   }
   }
- ]
+ ],
+ "design": {
+  "flexible": [
+   "caster",
+   "caster_screws"
+  ]
+ }
 }

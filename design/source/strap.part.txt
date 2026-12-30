@@ -1,0 +1,29 @@
+partdown 3
+part "Battery strap" {
+  material "Nylon hook-and-loop" (density: 600 kg/m3)
+  color "#2b2c2e"
+  bought
+  designation "Hook-and-loop strap, {width:mm} mm wide, about 20 cm long, wraps onto itself"
+  use body = part("frame.part")
+  use clamp = part("clamp.part")
+
+  // Goes round the headband, the cells, the holder and the upper floor.
+  // why: it holds the cells even if a side of the frame or a headband screw breaks
+  param width = 12 mm in 10..13 mm "Strap width"
+  param thick = 1.6 mm in 1..2 mm "Strap thickness"
+  let front = -(body.holder_y - body.holder_w / 2)
+  let rear = body.holder_y + body.holder_w / 2
+  let gap = 0.15 mm
+  let low = body.z0 - gap
+  let side = body.floor_z + 19 mm
+  let high = body.band_z + clamp.thick + gap
+  let bar_front = clamp.front - gap
+  let bar_rear = clamp.front + clamp.width + gap
+  sketch loop_plan on yz(-width / 2) {
+    outer = polygon([[-front - gap - thick, low - thick], [rear + gap + thick, low - thick], [rear + gap + thick, side + 0.8 mm], [bar_rear + 0.8 mm, high + thick], [bar_front - 0.8 mm, high + thick], [-front - gap - thick, side + 0.8 mm]], corner: 1 mm)
+    inner = polygon([[-front - gap, low], [rear + gap, low], [rear + gap, side], [bar_rear, high], [bar_front, high], [-front - gap, side]])
+    loop = outer - inner
+  }
+  loop = extrude(loop_plan, width)
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

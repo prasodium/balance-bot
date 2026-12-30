@@ -1,91 +1,94 @@
 partdown 3
 part "Face plate" {
   material "PETG"
-  color "#1f7a8c"
+  color "#f6f6f3"
   made by print(walls: 4, infill: 100)
   or made by print(process: "SLS"), material "PA12"
   or made by print(process: "MJF"), material "PA12"
   use body = part("frame.part")
 
-  param thick = 3.5 mm in 2..4 mm "Plate thickness"
-  // Sensor: common HC-SR04 sizes, hole spacing not confirmed
+  param thick = 2.4 mm in 2..3 mm "Plate thickness"
+  param width = 87.6 mm in 82..96 mm "Face width"
+  param roundness = 20 mm in 6..26 mm "Corner radius"
+  // Eyes: common HC-SR04 sizes, not confirmed
   param can_gap = 26 mm in 24..28 mm "Distance between the sensor's two cans (not confirmed)"
   param can_d = 16.6 mm in 16..18 mm "Sensor can openings"
-  param sensor_x = 42 mm in 38..43 mm "Sensor screw holes, long way (not confirmed)"
-  param sensor_z = 17 mm in 14..18 mm "Sensor screw holes, short way (not confirmed)"
-  param sensor_up = 25.5 mm in 24..30 mm "Sensor height above the axle"
-  // rough: 7-pin 0.96 inch OLED boards differ by about a millimetre
-  param oled_x = 23.5 mm in 20..25 mm "Display screw holes, long way (not confirmed)"
-  param oled_z = 23.8 mm in 20..25 mm "Display screw holes, short way (not confirmed)"
-  param oled_rise = 26.5 mm in 25..32 mm "Display height above the sensor"
-  param switch_w = 9 mm in 6..13 mm "Power switch opening, width (not confirmed)"
-  param switch_h = 13.5 mm in 8..15 mm "Power switch opening, height (not confirmed)"
+  param sensor_l = 45.5 mm in 44..46 mm "Room for the sensor board, long way"
+  param sensor_h = 20.5 mm in 19..21 mm "Room for the sensor board, short way"
+  // Mouth: 1.3 inch OLED, 4 pins, from the owner's drawing: board 35.4 x 33.5 mm, glass 34.5 x 23 mm
+  param oled_w = 35.8 mm in 35.5..36.2 mm "Room for the display board, width"
+  param oled_h = 33.8 mm in 33.5..34.2 mm "Room for the display board, height"
   param button_d = 7.2 mm in 6..12.5 mm "Push button hole (not confirmed)"
-  // why: hole spacings aren't confirmed, so the screws run in slots along the long way
-  param slack = 1.5 mm in 0..2 mm "Slot play each way for the sensor and display screws"
 
-  // why: raised pads carry the plate, so a landing goes straight into the four arms
-  let pad = 0.4 mm
-  let back_y = body.arm_y + pad
-  // why: the lower edge hangs 4 mm below the arms, so in a fall it lands well before the sensor, switch and button
-  let low = body.base - 4 mm
-  let ear_z = body.ear_z
-  let ear_x = body.rail_x
-  let oled_up = sensor_up + oled_rise
-  let side_x = 30.5 mm
-  let switch_z = 24.5 mm
-  let button_z = 19 mm
-  let light_z = 30.5 mm
+  let back_y = body.front_y
+  let low = -2 mm
+  let high = body.band_z + 4.1 mm
+  // The screws of the two board clips sit between the eyes and the mouth
+  let clip_z = body.z0
+  let clip_x = 22.2 mm
+  let sensor_low = clip_z + 5.2 mm
+  let sensor_up = sensor_low + sensor_h / 2
+  let oled_top = clip_z + 4.9 mm
+  let oled_up = oled_top - oled_h / 2
+  let cheek_x = 29 mm
+  // Middle of the lit area
+  let lit_up = oled_top - oled_h + 0.15 mm + 18.8 mm
+  let cheek_z = lit_up
+  let sensor_in = 1.2 mm
+  let oled_in = 0.8 mm
+  // The glass sits in a shallow pocket in the back of the face
+  let glass_in = 0.9 mm
+  let glass_low = oled_top - oled_h + 0.15 mm + 5.25 mm
 
-  // Face outline: a wide jaw for the sensor, the display above it, and two ears on the upper arms
-  sketch face_plan on xz(back_y) {
-    half = polygon([[0, low], [33 mm, low], [body.low_x, low + 4 mm], [body.low_x, ear_z - 9 mm], [ear_x + 5 mm, ear_z - 4 mm], [ear_x + 5 mm, ear_z + 4.5 mm], [ear_x - 5 mm, ear_z + 4.5 mm], [16 mm, ear_z - 2.5 mm], [0, ear_z - 2.5 mm]])
-    outline = round(half + mirror(half, across: y), 2.5 mm)
-  }
+  // Face outline: a soft square
+  sketch face_plan on xz(back_y) { outline = rect(width, high - low, center: [0, (high + low) / 2], corner: roundness) }
   face = extrude(face_plan, thick)
   soft = chamfer(edges(face.end, face.sides), 0.8 mm)
 
-  // Two pegs that slide into the lower arms, and two screws into the upper arms
-  sketch peg_plan on xz(back_y) { pegs = repeat(rect(8.6 mm, 3 mm, corner: 0.6 mm), at: [[-body.peg_x, body.peg_z], [body.peg_x, body.peg_z]]) }
-  pegs = extrude(peg_plan, 6.9 mm, down: true)
-  sketch pad_plan on xz(back_y) { pads = repeat(rect(12 mm, 6 mm, corner: 1 mm), at: [[-body.peg_x, body.peg_z], [body.peg_x, body.peg_z]]) + repeat(rect(9 mm, 8 mm, corner: 1 mm), at: [[-ear_x, ear_z], [ear_x, ear_z]]) }
-  pads = extrude(pad_plan, pad, down: true)
-  // Two ledges that rest right under the frame's arms, so a landing on the lower edge lifts the arms and not the plate
-  sketch ledge_plan on xz(back_y) { ledges = repeat(rect(21 mm, 3.7 mm, corner: 0.8 mm), at: [[-27.5 mm, body.base - 2.05 mm], [27.5 mm, body.base - 2.05 mm]]) }
-  ledges = extrude(ledge_plan, 8 mm, down: true)
-  mount_holes = hole(face.front, at: [[-ear_x, ear_z], [ear_x, ear_z]], d: 3.4 mm, depth: thick + pad)
+  // Two pairs of ledges that hook over the front edge of the lower floor
+  sketch ledge_plan on xz(back_y) {
+    lower = repeat(rect(15 mm, 2 mm), at: [[-16.5 mm, body.base - 1.15 mm], [16.5 mm, body.base - 1.15 mm]])
+    upper = repeat(rect(15 mm, 1.5 mm), at: [[-16.5 mm, body.top + 0.9 mm], [16.5 mm, body.top + 0.9 mm]])
+  }
+  ledges = extrude(ledge_plan, 5 mm, down: true)
+  // Small stops that keep the circuit board in its rails
+  sketch stop_plan on xz(back_y) { stops = repeat(rect(4 mm, 3 mm, corner: 0.6 mm), at: [[-30 mm, body.pcb_z + 0.8 mm], [30 mm, body.pcb_z + 0.8 mm]]) }
+  stops = extrude(stop_plan, back_y + body.board_front - 0.2 mm, down: true)
 
-  // Short posts behind the plate for the sensor and the display.
-  // why: two screws at opposite corners hold each board. The other corners rest on plain posts
-  let sensor_at = grid(center: [0, sensor_up], count: [2, 2], step: [sensor_x, sensor_z])
-  let sensor_screw_at = [[-sensor_x / 2, sensor_up + sensor_z / 2], [sensor_x / 2, sensor_up - sensor_z / 2]]
-  let oled_screw_at = [[-oled_x / 2, oled_up + oled_z / 2], [oled_x / 2, oled_up - oled_z / 2]]
-  let oled_at = grid(center: [0, oled_up], count: [2, 2], step: [oled_x, oled_z])
-  sketch sensor_post_plan on xz(back_y) { posts = repeat(rect(slack * 2 + 4.9 mm, 4.9 mm, corner: 2 mm), at: sensor_at) }
-  sensor_posts = extrude(sensor_post_plan, 3.5 mm, down: true)
-  sketch oled_post_plan on xz(back_y) { posts = repeat(rect(slack * 2 + 4.6 mm, 4.4 mm, corner: 2 mm), at: oled_at) }
-  oled_posts = extrude(oled_post_plan, 2 mm, down: true)
-  sketch sensor_slot_plan on xz(back_y + thick) { slots = repeat(rect(slack * 2 + 2.3 mm, 2.3 mm, corner: 1.1 mm), at: sensor_screw_at) }
-  sensor_slots = cut(sensor_slot_plan)
-  sketch oled_slot_plan on xz(back_y + thick) { slots = repeat(rect(slack * 2 + 2.3 mm, 2.3 mm, corner: 1.1 mm), at: oled_screw_at) }
-  oled_slots = cut(oled_slot_plan)
+  // Rests for the sensor and the display
+  sketch sensor_pad_plan on xz(back_y) { pads = repeat(rect(3.6 mm, 3 mm), at: grid(center: [0, sensor_up], count: [2, 2], step: [sensor_l - 5 mm, sensor_h - 3.4 mm])) }
+  sensor_pads = extrude(sensor_pad_plan, sensor_in, down: true)
+  sketch oled_pad_plan on xz(back_y) { pads = repeat(rect(3.4 mm, 2.6 mm), at: mirrored([[oled_w / 2 - 1.8 mm, oled_top - 1.5 mm]], across: y)) + repeat(rect(3.4 mm, 3.2 mm), at: mirrored([[oled_w / 2 - 1.8 mm, oled_top - oled_h + 1.8 mm]], across: y)) }
+  oled_pads = extrude(oled_pad_plan, oled_in, down: true)
+  // Two hooks at the display's lower corners. It goes in flat, a little high, and slides down behind them
+  let hook_z = oled_top - oled_h + 0.1 mm
+  let hook_h = 2.2 mm
+  sketch hook_arm_plan on xz(back_y) { arms = repeat(rect(1.8 mm, 8 mm), at: mirrored([[oled_w / 2 + 0.95 mm, hook_z + 4 mm]], across: y)) }
+  hook_arms = extrude(hook_arm_plan, 3.6 mm, down: true)
+  sketch hook_plan on xz(back_y - oled_in - 1.4 mm) { hooks = repeat(rect(3 mm, hook_h), at: mirrored([[oled_w / 2 + 0.35 mm, hook_z + hook_h / 2]], across: y)) }
+  hooks = extrude(hook_plan, 1.4 mm, down: true)
+  // A rib beside each clip that keeps it from turning
+  sketch guide_plan on xz(back_y) { guides = repeat(rect(0.8 mm, 7 mm), at: mirrored([[clip_x + 4.85 mm, clip_z]], across: y)) }
+  guides = extrude(guide_plan, 2.8 mm, down: true)
 
-  // Eyes for the sensor, a window for the display, holes for switch, button and light
+  // Eyes, mouth and cheeks
   sketch opening_plan on xz(back_y + thick) {
     eyes = circle(d: can_d, center: [-can_gap / 2, sensor_up]) + circle(d: can_d, center: [can_gap / 2, sensor_up])
-    crystal = rect(5 mm, 12 mm, center: [0, sensor_up], corner: 1.5 mm)
-    screen = rect(24.5 mm, 14 mm, center: [0, oled_up - 1 mm], corner: 1.5 mm)
-    power = rect(switch_w, switch_h, center: [-side_x, switch_z])
-    button = circle(d: button_d, center: [side_x, button_z])
-    light = circle(d: 7 mm, center: [side_x, light_z])
+    crystal = rect(5.4 mm, 12 mm, center: [0, sensor_up], corner: 1.5 mm)
+    screen = rect(30.6 mm, 15.9 mm, center: [0, lit_up], corner: 2.5 mm)
+    button = circle(d: button_d, center: [cheek_x, cheek_z])
+    light = circle(d: 7 mm, center: [-cheek_x, cheek_z])
   }
   openings = cut(opening_plan)
+  // Pocket for the glass, with room above it to slide down, and room for the solder of the display's pins
+  sketch pocket_plan on xz(back_y + glass_in) { pocket = rect(35.2 mm, 25.6 mm, center: [0, glass_low - 0.2 mm + 12.8 mm]) + rect(14 mm, 5 mm, center: [0, oled_top - 1.5 mm]) }
+  pocket = cut(pocket_plan, depth: glass_in)
+  // Holes for the two screws that hold the face, and the two that hold glasses, face and clips together
+  mount_holes = hole(face.front, at: [[-body.ear_x, body.ear_z], [body.ear_x, body.ear_z]], d: 3.4 mm, depth: thick)
+  clip_holes = hole(face.front, at: [[-clip_x, clip_z], [clip_x, clip_z]], d: 3.4 mm, depth: thick)
 
   frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
   frame mount_screws = axis(mount_holes, at: face.front)
-  frame sensor_a = place(face.front, at: sensor_screw_at[0])
-  frame sensor_b = place(face.front, at: sensor_screw_at[1])
-  frame oled_a = place(face.front, at: oled_screw_at[0])
-  frame oled_b = place(face.front, at: oled_screw_at[1])
+  frame clip_screws = axis(clip_holes, at: face.front)
   frame print_bed = place(face.end, at: [0, 0])
 }

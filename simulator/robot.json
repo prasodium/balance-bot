@@ -2,19 +2,19 @@
  "_help": "Everything the simulator knows about your robot. When it is built, weigh and measure it and correct these figures. x is forward, y is left, z is up from the floor, in mm. COUNTS_PER_TURN and the wheel size are also in firmware/lib/brain/settings.h.",
  "body": {
   "_help": "the whole robot with its bumpers, without its wheels. Estimated from the 3D design",
-  "mass_g": 317.0,
-  "balance_point_mm": [0.2, 0.1, 55.6],
-  "inertia_g_mm2": [399432.0, 301450.0, 274491.0]
+  "mass_g": 327.8,
+  "balance_point_mm": [0.3, 0.1, 55.5],
+  "inertia_g_mm2": [422127.0, 327666.0, 289236.0]
  },
  "body_without_bumpers": {
   "_help": "the same with the bumpers taken off",
-  "mass_g": 295.0,
-  "balance_point_mm": [0.2, 0.1, 59.3],
-  "inertia_g_mm2": [335988.0, 239144.0, 247176.0]
+  "mass_g": 299.0,
+  "balance_point_mm": [0.4, 0.1, 60.2],
+  "inertia_g_mm2": [342655.0, 243799.0, 252635.0]
  },
  "bumpers": {
   "fitted": true,
-  "reach": 44.5,
+  "reach": 44.7,
   "touch_angle_deg": 12,
   "tip_radius": 1,
   "half_width": 37.8
@@ -22,17 +22,21 @@
  "casters": {
   "_help": "two ball casters in the paws, only for car mode. gap is how far the balls are off the floor when it stands level. friction is a guess",
   "reach": 34.4,
-  "gap": 1,
+  "gap": 0.3,
   "ball_radius": 6,
   "mass_g": 6,
   "friction": 0.1
  },
- "imu_mm": [0, 0, 40],
- "wheel_diameter": 42,
- "wheel_width": 17.5,
- "wheel_centre_x": 48.25,
+ "imu_mm": [
+  0,
+  0,
+  41
+ ],
+ "wheel_diameter": 44,
+ "wheel_width": 18,
+ "wheel_centre_x": 48.63,
  "wheel_mass": 12,
- "body_top_mm": 117,
+ "body_top_mm": 118,
  "motor": {
   "_help": "typical figures for a 6 V, 500 rpm N20. Yours may differ: docs/match-your-robot.md shows how to measure them.",
   "rated_volts": 6,

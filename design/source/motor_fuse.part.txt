@@ -1,0 +1,16 @@
+partdown 3
+part "Resettable motor fuse" {
+  material "FR4 with parts" (density: 1900 kg/m3)
+  mass 0.3 g
+  color "#e8a33d"
+  bought
+  designation "Resettable fuse (PTC), 0.2 A hold, 0.4 A trip, 16 V or more, such as Littelfuse RXEF020"
+  // One in a power wire of each motor. It stands on its two legs, with air around it, since it gets hot when it trips
+  sketch disc_plan on xz { disc = circle(d: 7.4 mm, center: [0, 4.7 mm]) }
+  disc = extrude(disc_plan, 1.55 mm)
+  back = extrude(disc_plan, 1.55 mm, down: true)
+  sketch leg_plan on xy { legs = circle(d: 0.6 mm, center: [-2.5 mm, 0]) + circle(d: 0.6 mm, center: [2.5 mm, 0]) }
+  legs = extrude(leg_plan, 3 mm)
+  color legs "#c3c7cc"
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

@@ -1,7 +1,6 @@
 // Balance bot: everything that touches the hardware. The balancing itself is in lib/brain, which the simulator runs too.
 #include <Arduino.h>
 #include <Preferences.h>
-#include <SPI.h>
 #include <U8g2lib.h>
 #include <WebServer.h>
 #include <WiFi.h>
@@ -23,7 +22,11 @@ static volatile float ask_drive = 0, ask_turn = 0;
 static volatile int distance_cm = -1;
 static Preferences store;
 static WebServer web(80);
-static U8G2_SSD1306_128X64_NONAME_F_4W_HW_SPI screen(U8G2_R0, PIN_OLED_CS, PIN_OLED_DC, PIN_OLED_RES);
+#if OLED_SH1106
+static U8G2_SH1106_128X64_NONAME_F_2ND_HW_I2C screen(U8G2_R0, U8X8_PIN_NONE);
+#else
+static U8G2_SSD1306_128X64_NONAME_F_2ND_HW_I2C screen(U8G2_R0, U8X8_PIN_NONE);
+#endif
 
 // ---------- encoders ----------
 struct Encoder { uint8_t a, b, last; volatile int32_t count; };
@@ -223,7 +226,7 @@ void setup() {
   store.begin("bot"); brain_init(brain); brain.zero = store.getFloat("zero", 0); if (store.getBool("car", false)) brain.mode = MODE_CAR;
   start_encoder(enc_left); start_encoder(enc_right);
   Wire.begin(PIN_SDA, PIN_SCL, 400000); Wire.setTimeOut(4); imu_start();
-  SPI.begin(PIN_OLED_CLK, -1, PIN_OLED_DATA, -1); screen.begin();
+  Wire1.begin(PIN_OLED_SDA, PIN_OLED_SCL, 400000); Wire1.setTimeOut(4); screen.setBusClock(400000); screen.begin();
   web_start();
   xTaskCreatePinnedToCore(balance_task, "balance", 8192, nullptr, 20, nullptr, 1);
 }

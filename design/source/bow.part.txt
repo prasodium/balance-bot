@@ -1,0 +1,43 @@
+partdown 3
+part "Hair bow" {
+  material "PETG"
+  color "#f6f6f3"
+  made by print(walls: 4, infill: 30)
+  or made by print(process: "SLS"), material "PA12"
+  or made by print(process: "MJF"), material "PA12"
+
+  // Two springy fingers behind it pinch the ear's ring. Pull it off by hand
+  param width = 32 mm in 18..40 mm "Bow width"
+  param hold = 5 mm in 3..8 mm "Thickness it clips over"
+  param grip_low = 2.08 mm in 1..4 mm "Lower finger, below the middle"
+  param grip_high = 1.5 mm in 1..4 mm "Upper finger, above the middle"
+  param squeeze = 0.08 mm in 0..0.3 mm "Squeeze of each finger"
+  let k = width / 32 mm
+  let bow_t = 3 mm
+  // why: thin and only a small catch, since they bend across the print layers
+  let finger_t = 0.9 mm
+  let catch = 0.2 mm
+
+  // Bow with two loops and a knot, front toward -Y
+  sketch bow_plan on xz {
+    loop = polygon([[1 mm * k, 2.6 mm * k], [15.5 mm * k, 9.5 mm * k], [15.5 mm * k, -9.5 mm * k], [1 mm * k, -2.6 mm * k]], corner: [0, 3.5 mm * k, 3.5 mm * k, 0])
+    outline = loop + mirror(loop, across: y) + circle(d: 9 mm * k)
+  }
+  bow = extrude(bow_plan, bow_t)
+  sketch dent_plan on bow.front {
+    dent = polygon([[6 mm * k, 2.4 mm * k], [13 mm * k, 5.8 mm * k], [13 mm * k, -5.8 mm * k], [6 mm * k, -2.4 mm * k]], corner: 1.6 mm * k)
+    dents = dent + mirror(dent, across: y)
+  }
+  dents = cut(dent_plan, depth: 1.2 mm)
+  // Fingers, with a small catch behind the ring
+  let lo = -grip_low + squeeze
+  let hi = grip_high - squeeze
+  let past = hold + 0.25 mm
+  sketch finger_plan on yz {
+    upper = polygon([[-1 mm, hi], [past, hi], [past + 0.4 mm, hi - catch], [past + 1.6 mm, hi + 0.2 mm], [past + 1.6 mm, hi + finger_t], [-1 mm, hi + finger_t]])
+    lower = polygon([[-1 mm, lo], [past, lo], [past + 0.4 mm, lo + catch], [past + 1.6 mm, lo - 0.2 mm], [past + 1.6 mm, lo - finger_t], [-1 mm, lo - finger_t]])
+  }
+  fingers = extrude(finger_plan, 6 mm, both: true)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(bow.front, at: [0, 0])
+}

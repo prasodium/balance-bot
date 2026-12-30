@@ -1,0 +1,28 @@
+partdown 3
+part "Mini ball caster" {
+  material "Plastic and steel" (density: 2000 kg/m3)
+  // rough: weight not confirmed
+  mass 6 g
+  color "#efece0"
+  bought
+  designation "Mini ball caster, 15 mm tall, 22 mm wide, two screws 15 mm apart"
+  // Height, width and screw spacing are from the owner's picture
+  param tall = 15 mm in 13..17 mm "Height"
+  param wide = 22 mm in 20..24 mm "Width across the ears"
+  param pitch = 15 mm in 14..17 mm "Distance between the screws"
+  // rough: these are read off the picture
+  param body_d = 16 mm in 14..17 mm "Body diameter (from the picture)"
+  param ear_h = 8.3 mm in 6..10 mm "Ear height (from the picture)"
+  let ball_d = 12 mm
+  // Origin in the middle of the flat top, ball down
+  sketch body_plan on xy { body = circle(d: body_d) }
+  housing = extrude(body_plan, tall - 2.6 mm, down: true)
+  sketch ear_plan on xy { ears = slot(from: [-wide / 2 + 3 mm, 0], to: [wide / 2 - 3 mm, 0], width: 6 mm) }
+  ears = extrude(ear_plan, ear_h, down: true)
+  sketch ball_plan on xz { half = circle(d: ball_d, center: [0, -tall + ball_d / 2]) & rect(ball_d, ball_d * 2, center: [ball_d / 2, -tall + ball_d / 2]) }
+  ball = revolve(ball_plan, axis: y)
+  color ball "#c9cdd2"
+  // rough: hole size not known
+  screw_holes = hole(housing.start, at: [[-pitch / 2, 0], [pitch / 2, 0]], d: 2 mm, depth: 7 mm)
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

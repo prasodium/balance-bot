@@ -13,11 +13,11 @@
  "suggest": [
   {
    "title": "Try it",
-   "about": "Tip it onto its bumpers and back"
+   "about": "Tip it onto its paws and back"
   },
   {
    "title": "Build it",
-   "about": "Print six parts and screw it together"
+   "about": "Print the parts and screw it together"
   },
   {
    "title": "Test drop",
@@ -28,5 +28,5 @@
    "about": "Which pin goes to which part"
   }
  ],
- "safetyCheck": {"risks":["injury"],"outcome":"done","at":"2026-12-26T13:11:56.275Z"}
+ "safetyCheck": {"risks":["injury"],"outcome":"done","at":"2026-12-27T18:01:40.035Z"}
 }

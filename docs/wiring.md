@@ -19,13 +19,15 @@ These pin numbers were chosen for a common ESP32-S3 board. **I couldn't check th
 
 The holder's wires are live whenever cells are in, even switched off, and each fuse only protects the part after it. Keep the wire before the fuse short and sleeved. Never replace a fuse with plain wire or a bigger one.
 
+**Display: go by the names printed on its board.** Some 1.3 inch boards have `GND` and `VCC` the other way round, and swapping them can destroy it.
+
 ## Motors
 
 Go by the labels on the motor's own board. Never go by wire color.
 
 | Motor label | Right motor | Left motor |
 |---|---|---|
-| M1 | Driver `AO1` | Driver `BO1` |
+| M1 | Driver `AO1`, **through its own resettable fuse** | Driver `BO1`, **through its own resettable fuse** |
 | M2 | Driver `AO2` | Driver `BO2` |
 | VCC | 3V3 | 3V3 |
 | GND | GND | GND |
@@ -40,8 +42,7 @@ Go by the labels on the motor's own board. Never go by wire color.
 | 7, 15, 16 | Driver `PWMB`, `BIN1`, `BIN2` |
 | 17 | Driver `STBY` |
 | 8, 9 | MPU6050 `SDA`, `SCL` |
-| 12, 11 | Display `D0`, `D1` |
-| 14, 13, 42 | Display `RES`, `DC`, `CS` |
+| 12, 11 | Display `SCL`, `SDA`. It has its own two wires, so that drawing never holds up the motion sensor |
 | 2 | Distance sensor `Trig` |
 | 39 | Distance sensor `Echo`, **through resistors** (below) |
 | 47 | Button, other side to GND |

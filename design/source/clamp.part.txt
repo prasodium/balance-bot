@@ -1,44 +1,50 @@
 partdown 3
-part "Battery clamp" {
+part "Headband with ears" {
   material "PETG"
-  color "#ffc21a"
-  made by print(walls: 5, infill: 40)
+  color "#2b2c2e"
+  made by print(walls: 4, infill: 40)
   or made by print(process: "SLS"), material "PA12"
   or made by print(process: "MJF"), material "PA12"
   use body = part("frame.part")
 
-  param stack_h = 21 mm in 18..25 mm "Height from holder's bottom to cell tops"
-  param width = 20 mm in 14..20.5 mm "Width"
-  let foot_z = body.rail_top
-  let under_z = body.floor_z + stack_h + 0.3 mm
-  let wrap = 4 mm
-  let gap = 0.3 mm
-  // why: more plastic outside the screw, where the leg would split first
-  let leg_x = body.half_x + 2.5 mm
-  // why: the screw runs down the whole leg, so its head pulls on the bar. It stands in a shallow seat, with no thin walls beside it
-  let head_z = body.z0 + 0.3 mm + 30 mm
-  // A shallow round seat keeps the head centered
-  let seat = 0.4 mm
-  let top_z = head_z + seat
+  // Keeps the batteries in, and carries two round ears
+  param thick = 2.8 mm in 2.4..4 mm "Band thickness"
+  param width = 24 mm in 20..26 mm "Band width"
+  param ear_d = 22 mm in 16..28 mm "Ear diameter"
+  param ear_rim = 3 mm in 2.4..5 mm "Ear ring width"
+  let ear_x = 30 mm
+  let ear_z = body.band_z + 8.4 mm
+  let ear_t = 5 mm
+  let front = body.holder_y - width / 2
 
-  // Front view: an arch with a hook at the left and a leg for the screw at the right
-  sketch arch_plan on xz(width / 2 - body.clamp_shift) {
-    whole = polygon([[-body.half_x - gap - wrap, body.floor_z + 0.3 mm], [leg_x, body.floor_z + 0.3 mm], [leg_x, top_z], [-body.half_x - gap - wrap, top_z]], corner: [1.5 mm, 0, 1.5 mm, 7 mm])
-    inside = polygon([[-body.half_x + 2 mm, foot_z - 20 mm], [body.in_x, foot_z - 20 mm], [body.in_x, under_z], [-body.half_x + 2 mm, under_z]], corner: [0, 0, 4 mm, 6 mm])
-    rails = rect(body.half_x + gap, 20 mm, center: [-(body.half_x + gap) / 2, foot_z - 10 mm]) + rect(60 mm, 20 mm, center: [30 mm, foot_z - 10 mm])
-    tongue = rect(2.3 mm + gap + 1 mm, 2.6 mm, center: [-body.half_x - gap + (2.3 mm + gap - 1 mm) / 2, body.hook_z], corner: 0.5 mm)
-    outline = whole - inside - rails + tongue
+  // Front view: a flat bar and two ear rings
+  sketch bar_plan on xz(-front) { bar = rect((body.band_x + 4 mm) * 2, thick, center: [0, body.band_z + thick / 2], corner: 1 mm) }
+  bar = extrude(bar_plan, width, down: true)
+  sketch ear_plan on xz(-front) {
+    rings = repeat(circle(d: ear_d) - circle(d: ear_d - ear_rim * 2), at: [[-ear_x, ear_z], [ear_x, ear_z]])
+    above = rect(120 mm, 40 mm, center: [0, body.band_z + 20.5 mm])
+    outline = rings & above
   }
-  arch = extrude(arch_plan, width, down: true)
-  screw_hole = hole(arch.top.near([body.rail_x, body.clamp_shift, top_z]), at: [body.rail_x, body.clamp_shift], d: 3.4 mm, counterbore_d: 6 mm, counterbore_depth: seat)
-
-  // Pointed windows between the cells, which print without support
-  sketch window_plan on xy(top_z + 1 mm) {
-    window = polygon([[-7 mm, 0], [-3.5 mm, -3.5 mm], [3.5 mm, -3.5 mm], [7 mm, 0], [3.5 mm, 3.5 mm], [-3.5 mm, 3.5 mm]], corner: 1 mm)
-    windows = repeat(window, at: row(from: [-11 mm, body.clamp_shift], to: [9 mm, body.clamp_shift], count: 2))
+  ears = extrude(ear_plan, ear_t, down: true)
+  // The ends are narrower, only round the screws
+  // why: it prints standing on its front edge, so the front of each end slopes and needs no support
+  sketch end_plan on xy(body.band_z + thick) {
+    rear = repeat(rect(9 mm, 12 mm), at: mirrored([[body.head_x + 4.6 mm, body.holder_y + 11 mm]], across: y))
+    slope = polygon([[body.head_x + 0.1 mm, body.holder_y - 13 mm], [body.head_x + 9.1 mm, body.holder_y - 13 mm], [body.head_x + 9.1 mm, body.holder_y - 3.1 mm], [body.head_x + 0.1 mm, body.holder_y - 12.1 mm]])
+    ends = rear + slope + mirror(slope, across: y)
   }
-  windows = cut(window_plan)
+  ends = cut(end_plan, depth: thick)
+  // Hearts that save weight. They point up on the printer, so they need no support
+  let heart = formula(a, is: turn(rect(a, a), 45 deg) + circle(d: a, center: [a * 0.3536, a * 0.3536]) + circle(d: a, center: [-a * 0.3536, a * 0.3536]))
+  sketch heart_plan on xy(body.band_z + thick) { hearts = repeat(turn(heart(8 mm), 180 deg), at: row(from: [-22 mm, body.holder_y], to: [22 mm, body.holder_y], count: 3)) }
+  hearts = cut(heart_plan, depth: thick)
+  sketch hole_plan on xy(body.band_z + thick) { holes = repeat(circle(d: 3.4 mm), at: [[-body.band_x, body.holder_y], [body.band_x, body.holder_y]]) }
+  screw_holes = cut(hole_plan, depth: thick)
 
+  // Where the bow clips on: the top of an ear, a little outward
+  let lean = 70 deg
+  let mid_r = (ear_d - ear_rim) / 2
+  frame bow = place(origin: [ear_x + mid_r * cos(lean), front, ear_z + mid_r * sin(lean)], z: [cos(lean), 0, sin(lean)], x: [sin(lean), 0, -cos(lean)])
   frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
-  frame print_bed = place(arch.back, at: [0, 0])
+  frame print_bed = place(bar.front, at: [0, body.band_z + 1 mm])
 }

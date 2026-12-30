@@ -1,0 +1,32 @@
+partdown 3
+part "Board clip" {
+  material "PETG"
+  color "#2b2c2e"
+  made by print(walls: 4, infill: 100)
+  or made by print(process: "SLS"), material "PA12"
+  or made by print(process: "MJF"), material "PA12"
+  use mask = part("mask.part")
+
+  // One screw holds this, and it holds the sensor's lower edge and the display's upper edge.
+  // The origin is on the screw, at the back of the face plate. The left and right clips mirror each other
+  param grip = 1.8 mm in 1.2..2.4 mm "Plastic under the nut"
+  param side: ratio = 1 in -1..1 "1 for the right clip, -1 for the left one"
+  let nut_room = 2.9 mm
+  let back = grip + nut_room
+  sketch foot_plan on xz { foot = rect(8.6 mm, 7.6 mm, center: [0.1 mm * side, 0], corner: 0.8 mm) }
+  foot = extrude(foot_plan, back, down: true)
+  // Finger that reaches over both boards.
+  // why: it reaches 5 mm up the sensor, between its rests, so the sensor can't rock
+  let low = -5.8 mm
+  let split = mask.sensor_low - mask.clip_z - 0.1 mm
+  sketch finger_plan on xz(-mask.oled_in - 1.2 mm) { finger = rect(8.5 mm, split - low, center: [-7.75 mm * side, (split + low) / 2]) }
+  finger = extrude(finger_plan, back - mask.oled_in - 1.2 mm, down: true)
+  sketch upper_plan on xz(-mask.sensor_in - 1.7 mm) { upper = rect(8.5 mm, 6.3 mm, center: [-7.75 mm * side, split + 2.15 mm]) }
+  upper = extrude(upper_plan, back - mask.sensor_in - 1.7 mm, down: true)
+  sketch hole_plan on xz { hole = circle(d: 3.4 mm) }
+  screw_hole = cut(hole_plan)
+  sketch nut_plan on foot.back { nut = turn(ngon(6, across: 5.8 mm), 30 deg) }
+  nut_seat = cut(nut_plan, depth: nut_room)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(foot.back, at: [0, 0])
+}

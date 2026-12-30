@@ -4,7 +4,7 @@ A small two-wheel robot that balances itself, with an ESP32-S3, two N20 encoder 
 
 ![The robot](design/pictures/robot.png)
 
-> **Status: in progress.** The robot hasn't been built. The simulator and the balancing code already use the newest body (black and white, with paws and a bow). The files in `design/`, `docs/build.md`, `docs/parts.md` and `docs/wiring.md` still show the older one. The 3D files are drafts, so don't print them yet (see [design/README.md](design/README.md)).
+> **Status: draft.** Nobody has built this robot yet. The 3D files, building guide, program and simulator all use the same newest design: black and white, with paws, a bow, a 1.3 inch display and 44 mm wheels. Measure your own parts before you print (see [design/README.md](design/README.md)), and have someone qualified check the design, above all the battery wiring, before you use it.
 
 ## One code, two places
 
@@ -104,7 +104,7 @@ By default the PID balances and the CNN learns to improve on it. To make the CNN
 |---|---|
 | `firmware/` | The robot's program: `lib/brain` (balancing), `src` (sensors, motors, phone page), `include/config.h` (pins) |
 | `simulator/` | Physics, training and tests. `robot.json` holds the robot's weight, motors and sizes |
-| `design/` | 3D files: STL, 3MF, STEP, source |
+| `design/` | 3D files: `print/plates` (ready for a Bambu Lab A1 mini), `print/stl`, `cad` (STEP), `source`, `pictures` |
 | `docs/` | [Parts](docs/parts.md), [wiring](docs/wiring.md), [building](docs/build.md), [first run](docs/first-run.md), [matching the real robot](docs/match-your-robot.md) |
 
 ## Results so far
@@ -115,23 +115,23 @@ How many of 300 simulated robots, each a little different, stayed balanced. A ro
 |---|---|---|
 | Stand still for 10 s | 300, within 4 cm | 300, within 24 cm |
 | Get up from a paw | 300, within 4 cm | 300, within 14 cm |
-| Recover from a 0.2 m/s knock | 299, within 6 cm | 300, within 15 cm |
-| Recover from a 0.4 m/s knock | 152, within 8 cm | 282, within 15 cm |
-| Drive at 0.25 m/s | 278, within 20 cm | 296, within 5 cm |
+| Recover from a 0.2 m/s knock | 295, within 6 cm | 300, within 15 cm |
+| Recover from a 0.4 m/s knock | 149, within 8 cm | 275, within 15 cm |
+| Drive at 0.25 m/s | 276, within 17 cm | 295, within 5 cm |
 
 | Test, without paws | PID | CNN |
 |---|---|---|
 | Stand still for 10 s | 300, within 4 cm | 300, within 23 cm |
 | Let go while leaning 6 degrees | 300, within 4 cm | 300, within 15 cm |
 | Recover from a 0.2 m/s knock | 300, within 6 cm | 300, within 15 cm |
-| Recover from a 0.4 m/s knock | 300, within 7 cm | 288, within 15 cm |
-| Drive at 0.25 m/s | 300, within 19 cm | 295, within 4 cm |
+| Recover from a 0.4 m/s knock | 300, within 7 cm | 290, within 15 cm |
+| Drive at 0.25 m/s | 300, within 21 cm | 299, within 5 cm |
 
 The CNN drives better and, with paws, recovers better from hard knocks. The PID stands closer to its spot.
 
 **Runaway cutoff:** after a hard knock with the paws on, the robot can end up leaning on a paw and speeding away. The program now cuts the motors after 0.6 s of that. In simulation this stopped every runaway, within about 60 cm, and hardly changed the results above. It hasn't been tested on a real robot, so keep a hand near the switch and test on the floor.
 
-The results with paws were corrected in December 2026. Before that, the simulator missed some contacts between the paws and the floor, which made the PID look better than it is after a hard knock (195 instead of 152).
+These are for the newest design: 44 mm wheels and the 1.3 inch display. The CNN was trained before those two changes and still does well, so it has not been trained again.
 
 ## Car mode
 

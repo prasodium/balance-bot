@@ -3,9 +3,9 @@ part "Screw" {
   material "304 stainless"
   color "#c3c7cc"
   bought
-  designation "M{size:mm} x {length:mm} screw"
+  designation "M{size:mm} x {length:mm} mm bolt"
   param size = 3 mm in 2..4 mm "Thread size"
-  param length = 16 mm in 4..30 mm "Length"
+  param length = 8 mm in 4..30 mm "Length"
   // Shank, pointing down from under the head. Drawn at the thread's root so it clears its nut
   sketch shank_plan on xy { outline = circle(d: size * 0.98) }
   shank = extrude(shank_plan, length, down: true)

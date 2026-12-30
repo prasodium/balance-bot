@@ -1,0 +1,76 @@
+{
+ "title": "Lands on a paw",
+ "format": "5.160",
+ "target": 2,
+ "body": "bumpers",
+ "inputs": [
+  "all.mass * gravity * 12",
+  "bumpers.plate_t",
+  "bumpers.reach",
+  "keel.low"
+ ],
+ "partMaterial": "PETG",
+ "madeFor": {
+  "loads": "source=d52r7an2166136261;axis=z;parts=0n6xd,2,0 1a1pn,1,0 2exv5,2,2 4e1o2,2,0 4l8vi,1,0 68mby,1,0 6d5ue,1,0 6q8um,1,0 6t6xe,1,0 7ermj,1,0 8emjx,1,1 8n9r3,1,1 991gl,1,0 bpv4o,2,0 czyni,16,10 e3ml0,1,1 fgkxd,1,0 gzcab,12,2 l35bt,1,0 mqyj3,2,0 p1bpw,1,0 qdov8,2,2 roq1i,1,0 rrmd8,1,0 st2mn,1,0 xl76m,1,0 y568m,1,0 yii1l,1,0 yk7b0,1,0 yud2a,1,0;2exv5:contact=-37.8,37.8,-37.8,10.5,-10.5,37.8 -44.6,44.6,-5,-5,21.5,21.5 -13,5.8,-6,-6,5.8,5.8;8emjx:contact=-37.8,37.8,-37.8,37.8 -44.6,44.6,-26,31 -13,5.8,5.8,5.8;8n9r3:contact=-37.8,37.8,-37.8,37.8 -44.6,44.6,-14.6,14.6 -13,5.8,-8,5.7;czyni:contact=-37.8,37.8,-37.1,-2.4,2.4,37.1 -44.6,44.6,-36.3,-2.4,2.4,36.3 -13,5.8,-13,-7.4,0.7,5.8;e3ml0:contact=-37.8,37.8,-37.8,37.8 -44.6,44.6,-28.4,-21 -13,5.8,-2,5.8;gzcab:contact=-37.8,37.8,-37.5,31.1,-31.1,37.5 -44.6,44.6,-13.1,7.6,-7.6,13.1 -13,5.8,-6,-6,-3.6,-3.6;qdov8:contact=-37.8,37.8,-11,-11,11,11 -44.6,44.6,-42.4,26.4,-26.4,42.4 -13,5.8,-13,-13,-6.7,-6.7;8n9r3:material=PETG;czyni:material=304 stainless;8emjx:material=PETG;e3ml0:material=PETG;all.mass * gravity * 12 @ all.mass:g1:364.6193 @ ((all.mass*9806.65*12)/1000000)=42.90832;bumpers.plate_t @ bumpers.plate_t:mm1:5 @ bumpers.plate_t=5;bumpers.reach @ bumpers.reach:mm1:44.65396 @ bumpers.reach=44.65396;keel.low @ keel.low:mm1:-8 @ keel.low=-8;mqyj3:layout=3870,48.5,0,0,0,75.6,89.3,18.8;2exv5:layout=2150,30.8,0,8.3,0,75.6,89.3,18.8;8emjx:layout=6180,0,0,2.5,36.7,75.6,89.3,18.8;8n9r3:layout=2470,0,0,0,-1.2,75.6,89.3,18.8;e3ml0:layout=6430,0,0,-24.7,34.7,75.6,89.3,18.8;6d5ue:layout=1580,0,0,-30.9,55.1,75.6,89.3,18.8;4e1o2:layout=531,18.4,0,-23.7,46.3,75.6,89.3,18.8;st2mn:layout=2420,0,0,6,77,75.6,89.3,18.8;6t6xe:layout=462,0,33.2,-4.1,84.6,75.6,89.3,18.8;qdov8:layout=703,34.4,0,0,-14.2,75.6,89.3,18.8;czyni:layout=835,44.7,0,-5.8,18.7,75.6,89.3,18.8;p1bpw:layout=1320,0,0,6,57,75.6,89.3,18.8;fgkxd:layout=3500,0,0,1,18.1,75.6,89.3,18.8;991gl:layout=1980,0,0.4,0,26.8,75.6,89.3,18.8;xl76m:layout=420,0,21.4,0,17.4,75.6,89.3,18.8;6q8um:layout=363,0,-23,0,16.9,75.6,89.3,18.8;l35bt:layout=336,0,2,0,16.9,75.6,89.3,18.8;y568m:layout=96,0,26.2,-19.5,18.6,75.6,89.3,18.8;yud2a:layout=900,0,0,-29.3,59.5,75.6,89.3,18.8;roq1i:layout=1190,0,0,-25.4,32,75.6,89.3,18.8;rrmd8:layout=325,0,-20,24.3,37.5,75.6,89.3,18.8;yk7b0:layout=171,0,29,-24.6,34,75.6,89.3,18.8;4l8vi:layout=100,0,-29,-26.2,34,75.6,89.3,18.8;yii1l:layout=576,0,0,20.4,22.6,75.6,89.3,18.8;68mby:layout=3160,0,0,6,56.1,75.6,89.3,18.8;7ermj:layout=24.4,0,12,6.5,42,75.6,89.3,18.8;1a1pn:layout=24.4,0,-12,6.5,42,75.6,89.3,18.8;0n6xd:layout=124,5,-22,-19,18.8,75.6,89.3,18.8;bpv4o:layout=2410,10,0,6,57.6,75.6,89.3,18.8;gzcab:layout=419,42.7,0,-6.5,28.6,75.6,89.3,18.8;making=p8bt23;weighed=ism2dn,3xya6z 1hplicp,3xya6z 179q4ep,1j6gptw 1endu2v,1pwshzv c0rcp5,1pwshzv 4yyl21,kaify3 129681s,1j6gptw pouu54,srsvjt 1yfbump,kaify3 ork8e5,kaify3 pit09i,3xya6z 15buouk,5cnxyl 1b4q2bz,qhhciq d56y6c,qhhciq 1fzuat4,qhhciq t8v6v3,qhhciq 15bfjwx,qhhciq 11aicyo,qhhciq 1txapq9,qhhciq feul3z,qhhciq xfo5n,qhhciq 1s3r6nd,qhhciq gz7nn5,qhhciq 5vlrdd,qhhciq nnyy82,qhhciq 1b79san,qhhciq 1w39tli,qhhciq 3v0qxe,qhhciq xv9x0j,3xya6z li1g6m,3xya6z 1j6hkcx,1z0r8wh;#=wiywi4",
+  "touches": "0=1;0:8n9r3=0.29;0:czyni=1;1=1;1:8n9r3=0.3;1:czyni=1;2=1;2:8emjx=1;2:e3ml0=1;3=1;3:8emjx=1;3:e3ml0=1;4=1;4:8n9r3=1;5=0",
+  "strength": "formed=",
+  "answer": "source=d52r7an2166136261;axis=z;solid=3894513921;strength=344675337;up=[0,0,1];asked=2997519709;seconds=32",
+  "edges": "g577wl=y -14~14 -44.65~44.65 middle max0:-4.5 min1:4.5|plate concave [0,0,1] from [-22,-8.5,-13] to [-18,-4.5,-8] 0t7z-mff2-157-jsl6-th0e-@ppkn|plate concave [0,0,1] from [-22,4.5,-13] to [-18,8.5,-8] 0t7z-p6ik-157-03np-462d-@nshu;udno0=x 22.5~22.5 -37.2~37.2 middle min0:18.7 min1:26.3,y -43~-43 -44.65~44.65 near min:-44.65 min2:-40.15,z -13~-13 -13~-13 near min:-13 min:-13|plate flat [-1,0,0] from [18.7,-44.15,-13] to [18.7,-40.15,-8] 0t7z-cvtk-100-1raz-1j7w-@pwka|plate flat [1,0,0] from [26.3,-44.15,-13] to [26.3,-40.15,-8] 0t7z-cvtk-100-kb5g-u7ks-@j22q|plate concave [0,0,1] from [17.1,-40.15,-13] to [18.7,-39.35,-8] 0t7z-e5l3-157-x7ny-ru08-@l6mf"
+ },
+ "partBox": [
+  [-37.8,-44.65,-13],
+  [37.8,44.65,5.8]
+ ],
+ "partUp": [0,0,1],
+ "down": [0,0,-1],
+ "loadDuration": 0,
+ "clamps": [
+  {
+   "name": "Screw 1",
+   "faces": [
+    "mount_holes hole [0,0,1] from [32.6,-12,-11.2] to [36,-8.6,-8] 0t7z-s0yb-295-b3u0-@qaci"
+   ]
+  },
+  {
+   "name": "Screw 2",
+   "faces": [
+    "mount_holes hole [0,0,1] from [-36,8.6,-11.2] to [-32.6,12,-8] 0t7z-o4ff-295-sqqy-@3bcp"
+   ]
+  },
+  {
+   "name": "Post 1",
+   "faces": [
+    "posts flat [0,0,1] from [25.8,-25,5.8] to [33.8,-20,5.8] 0t7z-em1k-98-fiw4-h0o0-@zstv"
+   ],
+   "rests": true
+  },
+  {
+   "name": "Post 2",
+   "faces": [
+    "posts flat [0,0,1] from [-33.8,-25,5.8] to [-25.8,-20,5.8] 0t7z-lbb2-98-v4n5-0f4v-@zstv"
+   ],
+   "rests": true
+  },
+  {
+   "name": "Cradle",
+   "faces": [
+    "plate flat [0,0,1] from [-37.8,-44.65,-8] to [37.8,44.65,-8] 0t7z-lpm3-45-@69vo"
+   ],
+   "rests": true,
+   "between": {
+    "y": ["-14 mm","14 mm"]
+   }
+  }
+ ],
+ "forces": [
+  {
+   "name": "Floor on one paw",
+   "faces": [
+    "rims flat [0,0,-1] from [-37.2,-44.65,-13] to [37.2,44.65,-13] 0t7z-lpm3-56-@cva5"
+   ],
+   "spot": ["22.5 mm","-43 mm","-13 mm"],
+   "force": [0,0,"43 N"],
+   "supports": false
+  }
+ ]
+}

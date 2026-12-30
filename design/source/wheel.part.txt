@@ -1,34 +1,50 @@
 partdown 3
-part "42 mm rubber wheel" {
+part "44 mm rubber wheel" {
   material "Rubber and plastic" (density: 900 kg/m3)
   // rough: weight not confirmed
   mass 12 g
   color "#2b2c2e"
   bought
-  designation "42 x 17.5 mm rubber wheel for N20, 3 mm D bore"
+  designation "44 x 18 mm rubber wheel for N20, 3 mm D bore"
   // Diameter and width are from the picture the owner sent
-  param d = 42 mm in 30..70 mm "Diameter"
-  param w = 17.5 mm in 8..28 mm "Width"
-  // rough: read off the picture by eye
-  param disc_d = 29 mm in 24..34 mm "White disc diameter (not confirmed)"
+  param d = 44 mm in 30..70 mm "Diameter"
+  param w = 18 mm in 8..28 mm "Width"
+  // rough: these are worked out from the owner's two photos of the inner side, to about 1 mm
+  param hub_deep = 4 mm in 0..8 mm "How deep the hub sits inside the wheel (from photos)"
+  param floor_deep = 9 mm in 6..13 mm "How deep the white disc sits (from photos)"
+  param hub_d = 7.4 mm in 6..9 mm "Hub diameter (from photos)"
+  param ring_in = 20.8 mm in 18..24 mm "Room inside the ring of teeth (from photos)"
+  let ring_out = 26.4 mm
   let lug = 1.8 mm
-  // Tyre with staggered lugs across it
-  sketch tyre_plan on yz { outline = circle(d: d - lug * 2) }
+  // Tyre with staggered lugs across it. The inner side, which faces the robot, is at x = 0
+  sketch tyre_plan on yz { outline = circle(d: d - lug * 2) - circle(d: ring_out + 0.8 mm) }
   tyre = extrude(tyre_plan, w)
   sketch lug_plan on yz { lugs = (circle(d: d) - circle(d: d - lug * 2 - 1 mm)) & spin(rect(4 mm, 3.9 mm, center: [d / 2 - 1 mm, 0]), count: 22) }
   lugs = extrude(lug_plan, w * 0.56)
   sketch lug_plan_b on yz(w * 0.44) { lugs = (circle(d: d) - circle(d: d - lug * 2 - 1 mm)) & spin(rect(4 mm, 3.9 mm, center: [d / 2 - 1.2 mm, 2.2 mm]), count: 22) }
   lugs_b = extrude(lug_plan_b, w * 0.56)
-  // Closed white disc, a little below the tyre's edge, with the hub behind it
-  sketch room_plan on yz(w) { room = circle(d: disc_d) }
-  room = cut(room_plan)
-  sketch disc_plan on yz(6 mm) { disc = circle(d: disc_d + 0.6 mm) }
-  disc = extrude(disc_plan, w - 2.2 mm - 6 mm)
-  color disc "#f0f0ec"
-  sketch hub_plan on yz { hub = circle(d: 8 mm) }
-  hub_tube = extrude(hub_plan, 6 mm)
-  // Bore for the motor shaft
-  sketch bore_plan on yz(12 mm) { bore = circle(d: 3.1 mm) }
-  bore = cut(bore_plan, depth: 12 mm)
+  // White rim with its closed disc
+  sketch rim_plan on yz(floor_deep - 1 mm) { rim = circle(d: ring_out + 1.6 mm) - circle(d: ring_in) }
+  rim = extrude(rim_plan, w - floor_deep - 1 mm)
+  color rim "#f4f3ee"
+  sketch disc_plan on yz(floor_deep) { disc = circle(d: ring_in + 1 mm) }
+  disc = extrude(disc_plan, 2 mm)
+  color disc "#f4f3ee"
+  // Twelve teeth that point at the robot, as in the photos
+  sketch teeth_plan on yz { teeth = (circle(d: ring_out) - circle(d: ring_in)) & spin(rect(6 mm, 3.2 mm, center: [ring_out / 2 - 1 mm, 0]), count: 12) }
+  teeth = extrude(teeth_plan, floor_deep)
+  color teeth "#f4f3ee"
+  // Hub with six ribs, deep inside the wheel
+  sketch hub_plan on yz(hub_deep) { hub = circle(d: hub_d) }
+  hub_tube = extrude(hub_plan, w - hub_deep - 2 mm)
+  color hub_tube "#f4f3ee"
+  sketch rib_plan on yz(floor_deep - 1.6 mm) { ribs = spin(rect(ring_in / 2, 1.2 mm, center: [ring_in / 4 + 0.4 mm, 0]), count: 6) }
+  ribs = extrude(rib_plan, 2 mm)
+  color ribs "#f4f3ee"
+  // Bore for the motor shaft. The real one is D-shaped; it is drawn round because the drawn motor shaft doesn't turn with the wheel. Also the slit in the hub that lets it grip
+  sketch bore_plan on yz { bore = circle(d: 3.2 mm) }
+  bore = cut(bore_plan)
+  sketch slit_plan on yz(floor_deep - 0.5 mm) { slit = rect(4 mm, 1 mm, center: [-3 mm, 0]) }
+  slit = cut(slit_plan, depth: 9 mm)
   frame hub = place(origin: [0, 0, 0], z: [1, 0, 0], x: [0, 1, 0])
 }

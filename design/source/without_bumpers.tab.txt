@@ -1,24 +1,31 @@
 {
- "title": "Without bumpers",
+ "title": "Without paws",
  "about": "The everyday shape, after training",
  "show": "model",
  "format": "4.159",
- "headline": "{all.mass - bumpers.mass - bumper_screws.mass as mass} without bumpers",
- "note": "Two screws from below take the bumpers off. Their nuts stay hidden in the base.",
+ "headline": "{all.mass - bumpers.mass - bumper_screws.mass - caster.mass - caster_screws.mass as mass} without paws",
+ "note": "Two screws from below take the paws off. Their nuts stay in the base.",
  "look": "home",
  "hide": [
   "bumpers",
-  "bumper_screws"
+  "bumper_screws",
+  "caster",
+  "caster_screws"
  ],
  "rows": [
   {
-   "name": "With bumpers",
-   "value": "{all.mass as mass}"
+   "name": "With paws",
+   "value": "{all.mass - caster.mass - caster_screws.mass as mass}"
   },
   {
-   "name": "Bumpers alone",
+   "name": "Paws alone",
    "value": "{bumpers.mass as mass}",
    "note": "They let it catch itself and get back up while it learns."
+  },
+  {
+   "name": "With paws and casters",
+   "value": "{all.mass as mass}",
+   "note": "For driving as a normal car."
   }
  ]
 }

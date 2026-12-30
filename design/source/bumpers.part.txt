@@ -1,57 +1,78 @@
 partdown 3
-part "Training bumpers" {
+part "Training paws" {
   material "PETG"
-  color "#ffc21a"
+  color "#2b2c2e"
   made by print(walls: 5, infill: 40)
   or made by print(process: "SLS"), material "PA12"
   or made by print(process: "MJF"), material "PA12"
   use body = part("frame.part")
   use keel = part("keel.part")
   use wheel = part("wheel.part")
+  use caster = part("caster.part")
 
-  // One removable piece under the base plate, the same front and back so the balance point stays put.
-  // The origin is on the wheel axle, in the middle of the robot
-  param catch_angle = 12 deg in 10..20 deg "Lean at which a bumper touches the floor"
-  param reach = 55 mm in 40..66 mm "How far each bumper reaches from the axle"
-  param plate_t = 6 mm in 4..6 mm "Plate thickness"
-  param half_w = 36 mm in 30..38 mm "Half width"
-  param tip_r = 4 mm in 3..5 mm "Tip radius"
-
-  let tip_z = (tip_r - wheel.d / 2 + reach * sin(catch_angle)) / cos(catch_angle)
+  // One removable flat piece under the motor cradle, the same front and back so the balance point stays put
+  param catch_angle = 12 deg in 8..20 deg "Lean at which a paw touches the floor"
+  param plate_t = 5 mm in 2.8..6 mm "Thickness"
   let under = keel.low - plate_t
-  let lip_y = 20.8 mm
+  // How far out the lower edge must be to touch at that lean
+  let reach = (wheel.d / 2 + under * cos(catch_angle)) / sin(catch_angle)
+  let paw_r = 14.5 mm
+  let paw_x = 22.5 mm
+  let paw_y = reach - paw_r
 
-  // Side view: a flat plate and an arm each way. A low lip front and back keeps it from sliding on the base plate
-  sketch side_plan on yz(-half_w) {
-    half = polygon([[-1 mm, keel.low], [lip_y, keel.low], [lip_y, keel.low + 4.4 mm], [27 mm, keel.low + 4.4 mm], [reach, tip_z + tip_r - 0.2 mm], [reach, tip_z - tip_r + 0.2 mm], [19 mm, under], [-1 mm, under]])
-    tip = circle(r: tip_r, center: [reach, tip_z])
-    side = half + tip
-    outline = side + mirror(side, across: y)
+  let heart = formula(a, is: turn(rect(a, a), 45 deg) + circle(d: a, center: [a * 0.3536, a * 0.3536]) + circle(d: a, center: [-a * 0.3536, a * 0.3536]))
+  sketch plan on xy(under) {
+    middle = rect(body.low_x * 2 - 0.4 mm, 28 mm, corner: 4 mm)
+    legs = repeat(rect(24 mm, paw_y * 2), at: [[-paw_x, 0], [paw_x, 0]])
+    paws = repeat(circle(r: paw_r), at: mirrored([[paw_x, paw_y]], across: both))
+    // Gaps between the toes
+    toe = slot(from: [paw_x, reach + 2 mm], to: [paw_x, reach - 4.5 mm], width: 1.6 mm)
+    toes = move(toe, by: [-4.6 mm, 0]) + move(toe, by: [4.6 mm, 0])
+    toes_back = toes + mirror(toes, across: y)
+    pad = move(heart(7.6 mm), by: [paw_x, paw_y - 3.5 mm])
+    pads_back = pad + mirror(pad, across: y)
+    centre = rect(44 mm, 17 mm, corner: 4 mm)
+    outline = round(middle + legs + paws, 2.5 mm) - toes_back - mirror(toes_back, across: x) - pads_back - mirror(pads_back, across: x) - centre
   }
-  bow = extrude(side_plan, half_w * 2)
+  plate = extrude(plan, plate_t)
+  // Four posts that push up against the frame's lower floor when a paw lands.
+  // why: without them the whole landing bends the plate at its two screws
+  let post_y = 22.5 mm
+  sketch post_plan on xy(under) { posts = repeat(rect(8 mm, 5 mm, corner: 1 mm), at: mirrored([[29.8 mm, post_y]], across: both)) }
+  posts = extrude(post_plan, body.base - 0.2 mm - under)
+  // Slim ribs that stiffen the paws, each side of the hearts
+  sketch rib_plan on xy(under + plate_t - 0.5 mm) { ribs = repeat(rect(2.4 mm, 25 mm), at: mirrored([[paw_x + 8 mm, 27.5 mm]], across: both)) + repeat(rect(2.4 mm, 17 mm), at: mirrored([[paw_x - 8 mm, 31.5 mm]], across: both)) }
+  ribs = extrude(rib_plan, 4.9 mm)
+  // A pocket for a small ball caster at the front and one at the back, between the paws.
+  // The caster goes in from below, against the pad, with its own two screws from above. The floor pushes it into the pad, so the screws only keep it from dropping out
+  param float = 0.3 mm in 0..2 mm "Gap under the caster balls. Close to level with the wheels, without lifting them off the floor"
+  let cast_y = 34.4 mm
+  let cast_top = -wheel.d / 2 + caster.tall + float
+  let pad_t = 2.6 mm
+  let pocket_x = caster.wide + 0.8 mm
+  let pocket_y = caster.body_d + 0.8 mm
+  let rim = 1.6 mm
+  // why: the side walls run into the paws' ribs. A thin slit there made the paw break sooner
+  let rim_x = 4.3 mm
+  sketch rim_plan on xy(under) { rims = repeat(rect(pocket_x + rim_x * 2, pocket_y + rim * 2, corner: 1.5 mm), at: mirrored([[0, cast_y]], across: x)) }
+  rims = extrude(rim_plan, cast_top - under)
+  // why: the pad stops short of the face plate, which hangs just above the rim
+  sketch pad_plan on xy(cast_top) { pads = repeat(rect(pocket_x + rim_x * 2, 15.2 mm, corner: 1.5 mm), at: mirrored([[0, cast_y + pocket_y / 2 + rim - 7.6 mm]], across: x)) }
+  pads = extrude(pad_plan, pad_t)
+  sketch pocket_plan on xy(cast_top) { pockets = repeat(rect(pocket_x, pocket_y, corner: 0.8 mm), at: mirrored([[0, cast_y]], across: x)) }
+  pockets = cut(pocket_plan, depth: cast_top - under)
+  // Slots, since casters differ by a millimetre. An M3 bolt also goes through after drilling to 3.2 mm
+  param caster_hole = 2.6 mm in 2.2..3.4 mm "Caster screw slot width"
+  sketch cast_hole_plan on xy(cast_top + pad_t) { slots = repeat(slot(from: [7.4 mm, 0], to: [8.1 mm, 0], width: caster_hole), at: [[0, cast_y], [0, -cast_y]]) + repeat(slot(from: [-7.4 mm, 0], to: [-8.1 mm, 0], width: caster_hole), at: [[0, cast_y], [0, -cast_y]]) }
+  cast_holes = cut(cast_hole_plan, depth: pad_t)
+  // Soft lower edge that slides on the floor
+  sole = chamfer(edges(plate.bottom, plate.side(outline)), 0.6 mm)
+  mount_holes = hole(plate.bottom, at: [[keel.mount_x, keel.mount_y], [-keel.mount_x, -keel.mount_y]], d: 3.4 mm)
+  // Shallow seats for the bolt heads, so an 8 mm bolt still fills its nut
+  let head_seat = plate_t - 3.2 mm
+  sketch seat_plan on xy(under + head_seat) { seats = repeat(circle(d: 6.4 mm), at: [[keel.mount_x, -keel.mount_y], [-keel.mount_x, keel.mount_y]]) }
+  head_seats = cut(seat_plan, depth: head_seat)
 
-  // Openings that lighten it
-  let win_in = 29 mm
-  let win_out = reach - 11 mm
-  let win_mid = (win_in + win_out) / 2
-  sketch window_plan on xy(20 mm) {
-    window = polygon([[half_w - 7 mm, win_mid], [half_w - 7 mm - win_out + win_mid, win_out], [8 mm + win_out - win_mid, win_out], [8 mm, win_mid], [8 mm + win_out - win_mid, win_in], [half_w - 7 mm - win_out + win_mid, win_in]], corner: 1.5 mm)
-    pair = window + mirror(window, across: y)
-    middle = polygon([[-18 mm, 0], [-10 mm, -8 mm], [10 mm, -8 mm], [18 mm, 0], [10 mm, 8 mm], [-10 mm, 8 mm]], corner: 1.5 mm)
-    windows = pair + mirror(pair, across: x) + middle
-  }
-  windows = cut(window_plan, depth: 45 mm)
-
-  // Shallow pockets over the heads of the base plate's own two screws, either way round, and two sunk screws that hold this piece.
-  // why: at opposite corners, so each end is held and the piece stays balanced
-  sketch head_plan on xy(keel.low + 1 mm) { heads = circle(d: 7.5 mm, center: [body.clamp_x, body.clamp_y]) + circle(d: 7.5 mm, center: [-body.clamp_x, body.clamp_y]) + circle(d: 7.5 mm, center: [body.clamp_x, -body.clamp_y]) + circle(d: 7.5 mm, center: [-body.clamp_x, -body.clamp_y]) }
-  head_pockets = cut(head_plan, depth: 2.6 mm)
-  mount_holes = hole(bow.bottom.near([0, 0, under]), at: [[keel.mount_x, keel.mount_y], [-keel.mount_x, -keel.mount_y]], d: 3.4 mm, countersink_d: 6.4 mm)
-
-  // A shallow hollow along the middle, so a landing presses on the base plate near its strong sides and not on its thin middle
-  sketch relief_plan on xy(under + plate_t) { hollow = rect(36 mm, 46 mm) }
-  relief = cut(relief_plan, depth: 0.4 mm)
-
-  frame print_bed = place(bow.left, at: [0, 0])
+  frame print_bed = place(plate.bottom, at: [0, 0])
   frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
 }

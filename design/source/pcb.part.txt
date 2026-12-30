@@ -12,9 +12,10 @@ part "Circuit board" {
   // rough: gap between the ESP32's two pin rows, standing in until the board is measured
   param row_gap = 25.4 mm in 22..28 mm "Distance between the ESP32's pin rows (not confirmed)"
   param socket_l = 56 mm in 38..58 mm "Pin socket length (not confirmed)"
-  // why: the ESP32 sits toward the back, which leaves a strip in front for the battery protection board
-  let esp_y = 6 mm
-  let bms_y = -width / 2 + 8.4 mm
+  // why: this puts the ESP32, and the MPU6050 under it, exactly over the wheel axle
+  let esp_y = -body.pcb_y
+  param pcb_hole_x = 66 mm in 63..67 mm "Board corner holes, long way (not confirmed)"
+  param pcb_hole_y = 46.4 mm in 44..47 mm "Board corner holes, short way (not confirmed)"
   // Board
   sketch board_plan on xy { outline = rect(length, width) }
   board = extrude(board_plan, thick)
@@ -24,9 +25,9 @@ part "Circuit board" {
   color sockets "#33363a"
   // Copper pads are underneath only, so every part sits on top
   color board.bottom "#c9793f"
-  // The board's own corner holes. The front two take M2 screws
-  corner_holes = hole(board.top, at: [[-body.pcb_hole_x / 2, -body.pcb_hole_y / 2], [body.pcb_hole_x / 2, -body.pcb_hole_y / 2]], d: 2.2 mm)
-  back_holes = hole(board.top, at: [[-body.pcb_hole_x / 2, body.pcb_hole_y / 2], [body.pcb_hole_x / 2, body.pcb_hole_y / 2]], d: 2.2 mm)
+  // The board's own corner holes. No screws needed: the board sits in the frame's rails
+  corner_holes = hole(board.top, at: [[-pcb_hole_x / 2, -pcb_hole_y / 2], [pcb_hole_x / 2, -pcb_hole_y / 2]], d: 2.2 mm)
+  back_holes = hole(board.top, at: [[-pcb_hole_x / 2, pcb_hole_y / 2], [pcb_hole_x / 2, pcb_hole_y / 2]], d: 2.2 mm)
   frame corner_screws = axis(corner_holes, at: board.top)
   frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
 }
