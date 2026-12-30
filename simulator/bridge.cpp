@@ -39,3 +39,5 @@ API int brain_size() { return (int)sizeof(Brain); }
 API float brain_dt() { return DT; }
 API float brain_wheel_radius() { return WHEEL_RADIUS; }
 API float brain_counts() { return COUNTS_PER_TURN; }
+API float brain_max_speed() { return MAX_SPEED; }
+API float brain_car_speed() { return CAR_MAX_SPEED; }

@@ -2,15 +2,15 @@
  "_help": "Everything the simulator knows about your robot. When it is built, weigh and measure it and correct these figures. x is forward, y is left, z is up from the floor, in mm. COUNTS_PER_TURN and the wheel size are also in firmware/lib/brain/settings.h.",
  "body": {
   "_help": "the whole robot with its bumpers, without its wheels. Estimated from the 3D design",
-  "mass_g": 327.8,
-  "balance_point_mm": [0.3, 0.1, 55.5],
-  "inertia_g_mm2": [422127.0, 327666.0, 289236.0]
+  "mass_g": 325.0,
+  "balance_point_mm": [0.2, 0.1, 55.6],
+  "inertia_g_mm2": [421011.0, 325551.0, 286985.0]
  },
  "body_without_bumpers": {
   "_help": "the same with the bumpers taken off",
-  "mass_g": 299.0,
-  "balance_point_mm": [0.4, 0.1, 60.2],
-  "inertia_g_mm2": [342655.0, 243799.0, 252635.0]
+  "mass_g": 296.2,
+  "balance_point_mm": [0.2, 0.1, 60.3],
+  "inertia_g_mm2": [341381.0, 241605.0, 250381.0]
  },
  "bumpers": {
   "fitted": true,
@@ -38,14 +38,14 @@
  "wheel_mass": 12,
  "body_top_mm": 118,
  "motor": {
-  "_help": "typical figures for a 6 V, 500 rpm N20. Yours may differ: docs/match-your-robot.md shows how to measure them.",
+  "_help": "typical figures for a 6 V, 100 rpm N20 (150:1 gearbox). Yours may differ: docs/match-your-robot.md shows how to measure them.",
   "rated_volts": 6,
-  "no_load_rpm": 500,
-  "stall_torque_gcm": 500,
-  "friction_gcm": 40,
+  "no_load_rpm": 100,
+  "stall_torque_gcm": 2000,
+  "friction_gcm": 123,
   "rotor_time_constant_ms": 18,
   "gear_play_deg": 3,
-  "encoder_counts_per_wheel_turn": 840
+  "encoder_counts_per_wheel_turn": 4200
  },
  "look": [
   ["body0.stl", "#1f6b45"],

@@ -49,7 +49,7 @@ void brain_sense(Brain &b, const Readings &r) {
   b.heading = ahead - b.home_heading;
 
   // Where it should be by now
-  float want = limit(b.drive, MAX_SPEED);
+  float want = limit(b.drive, b.mode == MODE_CAR ? CAR_MAX_SPEED : MAX_SPEED);
   b.goal_speed += limit(want - b.goal_speed, MAX_ACCEL * DT);
   b.goal_pos += b.goal_speed * DT;
   b.goal_pos = b.pos + limit(b.goal_pos - b.pos, 0.30f);        // don't wind up when it's held or blocked
@@ -61,7 +61,7 @@ void brain_sense(Brain &b, const Readings &r) {
   b.trim = limit(b.trim + b.gains.ki * err * DT, 0.06f);
 
   // The CNN's memory
-  const float now[5] = {(b.tilt + b.trim) / 0.15f, b.rate / 2.5f, err / 0.15f, (b.speed - b.goal_speed) / 0.5f, b.command};
+  const float now[5] = {(b.tilt + b.trim) / 0.15f, b.rate / 2.5f, err / 0.15f, (b.speed - b.goal_speed) / (TOP_SPEED / 2), b.command};
   for (int c = 0; c < 5; c++) {
     memmove(&b.hist[c][0], &b.hist[c][1], 15 * sizeof(float));
     b.hist[c][15] = limit(now[c], 3.0f);
@@ -74,7 +74,8 @@ static float pid(const Brain &b) {
   float u = g.kp * (b.tilt + b.trim)                        // lean: drive under the fall
           + g.kd * b.rate                                   // calm quick movement
           + g.k_pos * limit(b.pos - b.goal_pos, 0.15f)      // go back to its spot
-          + g.k_speed * (b.speed - b.goal_speed);           // don't run away
+          + g.k_speed * (b.speed - b.goal_speed)            // don't run away
+          + b.goal_speed / TOP_SPEED;                       // the power that this speed needs anyway
   return limit(u, 1);
 }
 

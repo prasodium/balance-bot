@@ -6,7 +6,7 @@ A small two-wheel robot that balances itself, with an ESP32-S3, two N20 encoder 
 
 ![The robot](design/pictures/robot.png)
 
-> **Status: draft.** Nobody has built this robot yet. The 3D files, building guide, program and simulator all use the same newest design: black and white, with paws, a bow, a 1.3 inch display and 44 mm wheels. Measure your own parts before you print (see [design/README.md](design/README.md)), and have someone qualified check the design, above all the battery wiring, before you use it.
+> **Status: draft.** Nobody has built this robot yet. The 3D files, building guide, program and simulator all use the same newest design: black and white, with paws, a bow, a 0.96 inch display, 100 rpm motors and 44 mm wheels. Measure your own parts before you print (see [design/README.md](design/README.md)), and have someone qualified check the design, above all the battery wiring, before you use it.
 
 ## One code, two places
 
@@ -115,25 +115,29 @@ How many of 300 simulated robots, each a little different, stayed balanced. A ro
 
 | Test, with paws (bumpers) | PID | CNN |
 |---|---|---|
-| Stand still for 10 s | 300, within 4 cm | 300, within 24 cm |
-| Get up from a paw | 300, within 4 cm | 300, within 14 cm |
-| Recover from a 0.2 m/s knock | 295, within 6 cm | 300, within 15 cm |
-| Recover from a 0.4 m/s knock | 149, within 8 cm | 275, within 15 cm |
-| Drive at 0.25 m/s | 276, within 17 cm | 295, within 5 cm |
+| Stand still for 10 s | 300, within 4 cm | 300, within 3 cm |
+| Get up from a paw | 295, within 4 cm | 298, within 6 cm |
+| Recover from a 0.1 m/s knock | 299, within 4 cm | 300, within 5 cm |
+| Recover from a 0.2 m/s knock | 190, within 7 cm | 293, within 7 cm |
+| Recover from a 0.4 m/s knock | 174, within 7 cm | 291, within 7 cm |
+| Drive at 0.08 m/s | 298, within 3 cm | 300, within 6 cm |
 
 | Test, without paws | PID | CNN |
 |---|---|---|
-| Stand still for 10 s | 300, within 4 cm | 300, within 23 cm |
-| Let go while leaning 6 degrees | 300, within 4 cm | 300, within 15 cm |
-| Recover from a 0.2 m/s knock | 300, within 6 cm | 300, within 15 cm |
-| Recover from a 0.4 m/s knock | 300, within 7 cm | 290, within 15 cm |
-| Drive at 0.25 m/s | 300, within 21 cm | 299, within 5 cm |
+| Stand still for 10 s | 300, within 4 cm | 300, within 3 cm |
+| Let go while leaning 6 degrees | 300, within 4 cm | 300, within 5 cm |
+| Recover from a 0.1 m/s knock | 300, within 4 cm | 300, within 5 cm |
+| Recover from a 0.2 m/s knock | **7**, within 5 cm | **6**, within 7 cm |
+| Recover from a 0.4 m/s knock | **0** | **0** |
+| Drive at 0.08 m/s | 298, within 3 cm | 300, within 6 cm |
 
-The CNN drives better and, with paws, recovers better from hard knocks. The PID stands closer to its spot.
+**Keep the paws on.** The 100 rpm motors move her at about 0.2 m/s at most. Without paws a push faster than that knocks her over, and no program can change it. With paws she lands on one and gets up again, and the CNN is clearly better at that.
 
-**Runaway cutoff:** after a hard knock with the paws on, the robot can end up leaning on a paw and speeding away. The program now cuts the motors after 0.6 s of that. In simulation this stopped every runaway, within about 60 cm, and hardly changed the results above. It hasn't been tested on a real robot, so keep a hand near the switch and test on the floor.
+**She drives slowly:** up to 8 cm/s while balancing and 12 cm/s as a car. The rest of the motors' speed is kept for catching a fall. Faster motors (200 to 500 rpm) drive faster and catch harder pushes without paws. For those, change [these settings](docs/match-your-robot.md#your-motors-decide-a-lot), then tune and train again.
 
-These are for the newest design: 44 mm wheels and the 1.3 inch display. The CNN was trained before those two changes and still does well, so it has not been trained again.
+**Runaway cutoff:** after a hard knock with the paws on, she can end up leaning on a paw and driving off. The program is meant to cut the motors after 1 s of that, which is about 20 cm. It hasn't been tested on a real robot, so keep a hand near the switch and test on the floor.
+
+These are for the newest design: 44 mm wheels, the 0.96 inch display and 100 rpm motors. The gains and the CNN were made for it.
 
 ## Car mode
 
@@ -142,9 +146,9 @@ With two ball casters screwed into the paws, she can also drive as an ordinary c
 | Test, 60 simulated robots on casters | Result |
 |---|---|
 | Stand still | moved less than 1 cm |
-| Drive at 0.25 m/s | all kept their speed, at most 3 degrees off course |
+| Drive at 0.1 m/s | all kept their speed, at most 2 degrees off course |
 | Turn on the spot | all turned, some slowly in the first second |
-| Block a wheel | motors cut after 1.2 s |
+| Block a wheel | motors cut after 1.3 s |
 
 How well a real caster slides is a guess in the simulator, so expect some difference.
 

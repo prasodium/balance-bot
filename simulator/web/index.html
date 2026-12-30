@@ -54,9 +54,9 @@ dl { display: grid; grid-template-columns: 1fr auto; gap: 3px 12px; margin: 0; }
 <section class="card" id="phone" hidden>
   <p id="gap">Nothing in front</p>
   <div class="pad">
-    <span></span><button data-d=".25" data-t="0" aria-label="Forward">▲</button><span></span>
-    <button data-d="0" data-t="1.5" aria-label="Turn left">◀</button><span></span><button data-d="0" data-t="-1.5" aria-label="Turn right">▶</button>
-    <span></span><button data-d="-.25" data-t="0" aria-label="Back">▼</button><span></span>
+    <span></span><button data-d=".12" data-t="0" aria-label="Forward">▲</button><span></span>
+    <button data-d="0" data-t="1" aria-label="Turn left">◀</button><span></span><button data-d="0" data-t="-1" aria-label="Turn right">▶</button>
+    <span></span><button data-d="-.12" data-t="0" aria-label="Back">▼</button><span></span>
   </div>
 </section>
 <script type="module">
@@ -149,7 +149,7 @@ for (const b of document.querySelectorAll("[data-mode]")) b.onclick = () => say(
 for (const i of ["switch", "restart", "robot"]) $(i).onclick = () => say({ do: i });
 for (const i of ["nudge", "shove"]) $(i).onclick = () => say({ do: i, back: true });
 $("paws").onchange = e => say({ do: "paws", value: e.target.checked });
-const held = new Map(), keys = { ArrowUp: [.25, 0], ArrowDown: [-.25, 0], ArrowLeft: [0, 1.5], ArrowRight: [0, -1.5] };
+const held = new Map(), keys = { ArrowUp: [.12, 0], ArrowDown: [-.12, 0], ArrowLeft: [0, 1], ArrowRight: [0, -1] };
 const send = () => { let d = 0, t = 0; for (const [x, y] of held.values()) { d += x; t += y; } say({ do: "drive", d, t }); };
 const hold = (k, v) => { if (!held.has(k)) { held.set(k, v); send(); } }, drop = k => { if (held.delete(k)) send(); };
 setInterval(() => held.size && send(), 200);

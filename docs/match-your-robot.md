@@ -12,6 +12,15 @@ The simulator is only as good as its figures. These come from the 3D design and 
 
 If you measure without bumpers, fill in `body_without_bumpers` and set `"fitted": false`.
 
+## Your motors decide a lot
+
+The program is set for 100 rpm motors. If yours turn at another speed, also correct these in `firmware/lib/brain/settings.h`, then run `python tune.py` and train again:
+
+- `TOP_SPEED`: about 0.0021 x the motor's rpm, with 44 mm wheels
+- `MAX_SPEED`: about 40% of `TOP_SPEED`. The rest is needed to catch a fall
+- `AWAY_SPEED`: about half of `TOP_SPEED`. Set too high, it never cuts the motors when the robot runs away
+- `CAR_FULL_SPEED` and `CAR_MAX_SPEED`: about 1.05 and 0.6 x `TOP_SPEED`
+
 ## Part sizes still to measure
 
 The 3D design uses estimates for these. Measure your real parts before printing.
@@ -20,7 +29,7 @@ The 3D design uses estimates for these. Measure your real parts before printing.
 |---|---|---|
 | ESP32-S3 board | Length, width, distance between pin rows | 70 x 28, 25.4 mm |
 | Perfboard | Thickness, corner holes | 1.6, 66 x 46.4 mm |
-| Display, 1.3 inch | Board, glass | 35.4 x 33.5, 34.5 x 23 mm (from your drawing) |
+| Display, 0.96 inch | Board, glass | About 27.3 x 27.8, 26.7 x 19.3 mm (typical sizes, not confirmed) |
 | Wheel | How deep the hub sits, room inside the ring of teeth | 4 mm, 20.8 mm |
 | Motor | Gearbox, shaft | 12 x 10 x 9 mm, shaft 10 mm |
 | Ball caster | Height | 15 mm |

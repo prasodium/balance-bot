@@ -34,7 +34,7 @@ Then lean it forward quickly: the tilt must jump up at once and not dip first. I
 
 Stopped, hold the robot where it just balances and press **Set balance point**, or hold its button for 3 seconds. Keep it steady for a second. It remembers this.
 
-If the display's picture sits 2 dots to the side or shows noise at the edge, set `OLED_SH1106` to 0 in `firmware/include/config.h` and upload again.
+If the display's picture sits 2 dots to the side or shows noise at the edge, set `OLED_SH1106` to 1 in `firmware/include/config.h` and upload again.
 
 ## 5. Let it balance
 
@@ -46,8 +46,8 @@ The program is meant to cut the motors when:
 
 - it leans past 29 degrees
 - a wheel gets more than half power but barely turns for a second. The display says "Stuck: press Stop". It stays off until you press **Stop**, then **Start**
-- it speeds away: for 0.6 s it goes at least 0.4 m/s faster or slower than you asked. The display says "Ran off: press Stop", and it also stays off until **Stop**, then **Start**. It can still roll about 60 cm before it stops
-- it's picked up
+- it speeds away: for 1 s it goes at least 0.1 m/s faster or slower than you asked. The display says "Ran off: press Stop", and it also stays off until **Stop**, then **Start**. It can still roll about 20 cm before it stops
+- it's picked up. Its wheels then spin at full speed for about a second first
 - the battery is low
 - the motion sensor stops answering
 
@@ -73,7 +73,7 @@ In car mode the program is meant to cut the motors when:
 
 - she tips more than 10 degrees. It also won't start past that, so without casters she shouldn't drive off while lying on a paw. If it keeps saying "Stand it level", check the casters and the floor
 - a wheel gets more than half power but barely turns for a second
-- a wheel goes at least 0.4 m/s faster or slower than you asked for 0.6 s
+- a wheel goes at least 0.1 m/s faster or slower than you asked for 1 s
 - the battery is low, or the motion sensor stops answering
 
 She also stops driving when the phone loses its connection, or when something is close in front. She doesn't look behind or down, so keep her away from stairs and table edges.

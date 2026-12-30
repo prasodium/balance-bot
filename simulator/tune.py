@@ -4,17 +4,18 @@ import robot
 from brain import Brains, GAINS, save_gains
 from sim import Sim
 
-START = np.array([5.8, .12, .4, 1.5, 4.0])
+START = np.array([9.5, .13, .45, 2.4, 9.5])
 
 
 def score(sim, gains, seconds=5.0):
     """gains: one row for each robot. Returns the average cost of each robot, lower is better."""
     n = sim.n; every = np.arange(n); sim.reset(every); b = Brains(n, gains=gains); b.start(every, sim.zero); cost = np.zeros(n); down = np.zeros(n, bool); last = np.zeros(n)
-    steps = int(seconds / robot.DT)
+    steps = int(seconds / robot.DT); top = b.lib.brain_max_speed(); ask = sim.rng.choice([-1, 0, 1], n) * top      # some stand, some drive
     for t in range(steps):
-        if t == steps // 2: sim.push(every, sim.rng.choice([-1, 1], n) * .25)
+        if t == steps // 3: b.ask(ask)
+        if t == steps * 3 // 4: sim.push(every, sim.rng.choice([-1, 1], n) * .15)
         left, right = b.step(sim.raw); u = (left + right) / 2; sim.step(left, right); down |= sim.fallen
-        cost += np.where(down, 3, np.minimum((sim.lean / .1) ** 2, 2) + np.minimum((sim.x / .1) ** 2, 2) * .5 + .1 * np.minimum((u - last) ** 2, 1)); last = u
+        cost += np.where(down, 3, np.minimum((sim.lean / .1) ** 2, 2) + np.minimum(((sim.x - b.look()["goal_pos"]) / .1) ** 2, 2) * .5 + .1 * np.minimum((u - last) ** 2, 1)); last = u
     return cost / steps
 
 

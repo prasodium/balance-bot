@@ -27,9 +27,10 @@ def report(mode, n=300, seed=99, bumpers=None, log=print, gains=None, only=None)
     go("Stand still for 10 s", 10, tilt=0.0)
     if cfg["bumpers"]: go("Get up from a bumper", 6, bumper=True)
     else: go("Let go while leaning 6 degrees", 6, tilt=math.radians(6))
+    go("Recover from a 0.1 m/s knock", 6, tilt=0.0, knock=.1)
     go("Recover from a 0.2 m/s knock", 6, tilt=0.0, knock=.2)
     go("Recover from a 0.4 m/s knock", 6, tilt=0.0, knock=.4)
-    go("Drive at 0.25 m/s", 7, tilt=0.0, drive=.25)
+    top = round(Brains(1).lib.brain_max_speed(), 3); go(f"Drive at {top:g} m/s", 7, tilt=0.0, drive=top)
     return out
 
 

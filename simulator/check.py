@@ -53,11 +53,11 @@ def runs_away(mode, way):
     """Seconds until the motors are cut when it leans one way on a paw and speeds off the other way."""
     q = brain.Brains(1, mode); a = np.radians(9) * -way; raw = [0, -9.81 * np.sin(a), 9.81 * np.cos(a), 0, 0]; q.start([0], np.zeros(1)); cut = None; stays = True
     for t in range(int(10 / robot.DT)):
-        if cut is None: raw[3] += way * .7 * robot.DT / (2 * np.pi * L.brain_wheel_radius()) * L.brain_counts(); raw[4] = raw[3]
+        if cut is None: raw[3] += way * .2 * robot.DT / (2 * np.pi * L.brain_wheel_radius()) * L.brain_counts(); raw[4] = raw[3]
         l, r = q.step(raw); on = q.look()["running"][0] == 1
         if cut is None: cut = t * robot.DT if not on else None
         else: stays &= not on
-    return cut, cut is not None and cut < 1 and q.stuck() == 2 and stays and restarts(q, raw)
+    return cut, cut is not None and cut < 1.5 and q.stuck() == 2 and stays and restarts(q, raw)
 
 for name, mode in (("PID", brain.PID), ("CNN", brain.CNN)):
     r = [blocked(mode, d, s) for d, s in ((12, None), (-12, None), (20, None), (-20, None), (12, 0), (12, 1), (35, None))]
@@ -72,18 +72,18 @@ def car():
         nonlocal worst
         for _ in range(int(seconds / robot.DT)): q.ask(drive, turn); s.step(*q.step(s.raw)); worst = max(worst, np.degrees(np.abs(s.true_tilt)).max())
     go(2); check("Car stands still", np.abs(s.x).max() < .01, f"moved {np.abs(s.x).max()*100:.1f} cm at most")
-    go(1.5, .25); x = s.x.copy(); go(3, .25); v = (s.x - x) / 3; check("Car drives at 0.25 m/s", np.abs(v - .25).max() < .03 and np.degrees(np.abs(s.yaw)).max() < 10, f"{v.min():.2f} to {v.max():.2f} m/s, at most {np.degrees(np.abs(s.yaw)).max():.0f} degrees off course")
+    go(2, .1); x = s.x.copy(); go(3, .1); v = (s.x - x) / 3; check("Car drives at 0.1 m/s", np.abs(v - .1).max() < .015 and np.degrees(np.abs(s.yaw)).max() < 10, f"{v.min():.2f} to {v.max():.2f} m/s, at most {np.degrees(np.abs(s.yaw)).max():.0f} degrees off course")
     go(1.5); x = s.x.copy(); go(1); check("Car stops", np.abs(s.x - x).max() < .01)
     since = lambda y: (s.yaw - y + np.pi) % (2 * np.pi) - np.pi
     y = s.yaw.copy(); go(1, 0, 1.5); first = np.degrees(since(y)); y = s.yaw.copy(); go(1, 0, 1.5); a = np.degrees(since(y)); y = s.yaw.copy(); go(1, 0, -1.5); back = np.degrees(since(y))
-    check("Car turns left and right when asked", first.min() > 30 and a.min() > 70 and a.max() < 95 and back.max() < -30, f"left {first.min():.0f} to {first.max():.0f} degrees in the first second, then {a.min():.0f} to {a.max():.0f}. Then right {-back.max():.0f} to {-back.min():.0f}")
-    go(2, -.25); go(1, .4); go(.7, -.4); go(1.5); on = q.look()["running"].mean(); check("Car stays on its casters and keeps running", on == 1 and worst < 9, f"leaned {worst:.1f} degrees at most, {on:.0%} still running")
+    check("Car turns left and right when asked", first.min() > 15 and a.min() > 45 and a.max() < 65 and back.max() < -15, f"left {first.min():.0f} to {first.max():.0f} degrees in the first second, then {a.min():.0f} to {a.max():.0f}. Then right {-back.max():.0f} to {-back.min():.0f}")
+    go(2, -.1); go(1, .2); go(.7, -.2); go(1.5); on = q.look()["running"].mean(); check("Car stays on its casters and keeps running", on == 1 and worst < 9, f"leaned {worst:.1f} degrees at most, {on:.0%} still running")
 
 def car_blocked(side):
     q = brain.Brains(1, brain.CAR); raw = [0, 0, 9.81, 0, 0]; q.start([0], np.zeros(1)); cut = None; stays = True
     for t in range(int(12 / robot.DT)):
-        q.ask(.15, 0)
-        if side is not None: raw[3 + side] += .15 * robot.DT / (2 * np.pi * L.brain_wheel_radius()) * L.brain_counts()
+        q.ask(.1, 0)
+        if side is not None: raw[3 + side] += .1 * robot.DT / (2 * np.pi * L.brain_wheel_radius()) * L.brain_counts()
         l, r = q.step(raw); on = abs(l[0]) + abs(r[0]) > 0
         if cut is None: cut = t * robot.DT if not on and t > 10 else None
         else: stays &= not on
@@ -96,13 +96,13 @@ def car_rules():
     q.arm(0); go(q, level); allowed = q.switch(brain.CAR); q.arm(1); go(q, level); back = not q.switch(brain.PID)
     check("It changes between balancing and car only when stopped", on and refused and cnn and allowed and back)
     q = brain.Brains(1, brain.CAR); q.arm(1); go(q, paw); leaning = q.look()["running"][0] == 0; go(q, level); check("Car won't start leaning on a paw, without casters", leaning and q.look()["running"][0] == 1)
-    q = brain.Brains(1, brain.CAR); q.start([0], np.zeros(1)); q.ask(.2, 0); [q.step(level) for _ in range(20)]; was = q.step(level)[0][0] > 0; [q.step(paw) for _ in range(300)]; l, r = q.step(paw); check("Car cuts the motors when it tips onto a paw", was and l[0] == r[0] == 0)
+    q = brain.Brains(1, brain.CAR); q.start([0], np.zeros(1)); q.ask(.1, 0); [q.step(level) for _ in range(20)]; was = q.step(level)[0][0] > 0; [q.step(paw) for _ in range(300)]; l, r = q.step(paw); check("Car cuts the motors when it tips onto a paw", was and l[0] == r[0] == 0)
 
 car(); r = [car_blocked(s) for s in (None, 0, 1)]
 check("Car cuts the motors when a wheel is blocked, and stays off", all(x[1] for x in r), "after " + ", ".join("never" if x[0] is None else f"{x[0]:.1f}" for x in r) + " s")
 r = [runs_away(brain.CAR, w) for w in (1, -1)]; check("Car cuts the motors when it runs away, and stays off", all(x[1] for x in r), "after " + ", ".join("never" if x[0] is None else f"{x[0]:.1f}" for x in r) + " s")
 car_rules()
 for name, mode in (("PID", brain.PID), ("CNN", brain.CNN)):
-    r = report(mode, n=60, log=lambda s: None); hard = "Recover from a 0.4 m/s knock"; worst = min((q for q in r if q != hard), key=lambda q: r[q][0])
-    check(f"{name} balances", r[worst][0] > .9, f"worst: {worst}, {r[worst][0]:.0%}. A hard 0.4 m/s knock isn't part of this check: {r[hard][0]:.0%}")
+    r = report(mode, n=60, log=lambda s: None); hard = ["Recover from a 0.2 m/s knock", "Recover from a 0.4 m/s knock"]; worst = min((q for q in r if q not in hard), key=lambda q: r[q][0])
+    check(f"{name} balances", r[worst][0] > .9, f"worst: {worst}, {r[worst][0]:.0%}. Harder knocks aren't part of this check: {r[hard[0]][0]:.0%} at 0.2 m/s, {r[hard[1]][0]:.0%} at 0.4 m/s")
 sys.exit(0 if ok else 1)

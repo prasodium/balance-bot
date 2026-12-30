@@ -4,7 +4,7 @@ part "N20 gear motor with encoder" {
   mass 15 g
   color "#d9b93b"
   bought
-  designation "N20 gear motor with encoder, 6 V, about 500 RPM"
+  designation "N20 gear motor with encoder, 6 V, about 100 RPM"
   // Sizes from the owner's drawing, which is a side view, and shapes from the owner's photo
   param body_h = 10 mm in 9..11 mm "Can height across its flats"
   // rough: the drawing doesn't give this one

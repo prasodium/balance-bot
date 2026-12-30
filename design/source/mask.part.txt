@@ -15,9 +15,9 @@ part "Face plate" {
   param can_d = 16.6 mm in 16..18 mm "Sensor can openings"
   param sensor_l = 45.5 mm in 44..46 mm "Room for the sensor board, long way"
   param sensor_h = 20.5 mm in 19..21 mm "Room for the sensor board, short way"
-  // Mouth: 1.3 inch OLED, 4 pins, from the owner's drawing: board 35.4 x 33.5 mm, glass 34.5 x 23 mm
-  param oled_w = 35.8 mm in 35.5..36.2 mm "Room for the display board, width"
-  param oled_h = 33.8 mm in 33.5..34.2 mm "Room for the display board, height"
+  // rough: mouth: 0.96 inch OLED, 4 pins, I2C. Boards are about 27.3 mm wide and 27.3 to 27.8 mm high, and the glass sits a little higher or lower on each maker's board
+  param oled_w = 27.8 mm in 26.5..28.4 mm "Room for the display board, width (not confirmed)"
+  param oled_h = 28.2 mm in 26.5..28.6 mm "Room for the display board, height (not confirmed)"
   param button_d = 7.2 mm in 6..12.5 mm "Push button hole (not confirmed)"
 
   let back_y = body.front_y
@@ -32,13 +32,15 @@ part "Face plate" {
   let oled_up = oled_top - oled_h / 2
   let cheek_x = 29 mm
   // Middle of the lit area
-  let lit_up = oled_top - oled_h + 0.15 mm + 18.8 mm
-  let cheek_z = lit_up
+  let lit_up = oled_top - 0.2 mm - 11.7 mm
+  let cheek_z = clip_z - 9.95 mm
   let sensor_in = 1.2 mm
   let oled_in = 0.8 mm
   // The glass sits in a shallow pocket in the back of the face
   let glass_in = 0.9 mm
-  let glass_low = oled_top - oled_h + 0.15 mm + 5.25 mm
+  // why: the pocket is taller than the glass, so the glass can sit anywhere from 3.3 to 5 mm below the board's top edge
+  let glass_high = oled_top - 1.9 mm
+  let glass_low = oled_top - 24.8 mm
 
   // Face outline: a soft square
   sketch face_plan on xz(back_y) { outline = rect(width, high - low, center: [0, (high + low) / 2], corner: roundness) }
@@ -58,12 +60,12 @@ part "Face plate" {
   // Rests for the sensor and the display
   sketch sensor_pad_plan on xz(back_y) { pads = repeat(rect(3.6 mm, 3 mm), at: grid(center: [0, sensor_up], count: [2, 2], step: [sensor_l - 5 mm, sensor_h - 3.4 mm])) }
   sensor_pads = extrude(sensor_pad_plan, sensor_in, down: true)
-  sketch oled_pad_plan on xz(back_y) { pads = repeat(rect(3.4 mm, 2.6 mm), at: mirrored([[oled_w / 2 - 1.8 mm, oled_top - 1.5 mm]], across: y)) + repeat(rect(3.4 mm, 3.2 mm), at: mirrored([[oled_w / 2 - 1.8 mm, oled_top - oled_h + 1.8 mm]], across: y)) }
+  sketch oled_pad_plan on xz(back_y) { pads = repeat(rect(3.4 mm, 1.6 mm), at: mirrored([[oled_w / 2 - 1.8 mm, oled_top - 0.9 mm]], across: y)) + repeat(rect(3.8 mm, 3.4 mm), at: mirrored([[oled_w / 2 - 1.6 mm, oled_top - oled_h + 1.45 mm]], across: y)) }
   oled_pads = extrude(oled_pad_plan, oled_in, down: true)
   // Two hooks at the display's lower corners. It goes in flat, a little high, and slides down behind them
-  let hook_z = oled_top - oled_h + 0.1 mm
-  let hook_h = 2.2 mm
-  sketch hook_arm_plan on xz(back_y) { arms = repeat(rect(1.8 mm, 8 mm), at: mirrored([[oled_w / 2 + 0.95 mm, hook_z + 4 mm]], across: y)) }
+  let hook_z = oled_top - oled_h
+  let hook_h = 1.4 mm
+  sketch hook_arm_plan on xz(back_y) { arms = repeat(rect(1.8 mm, 8 mm), at: mirrored([[oled_w / 2 + 0.95 mm, hook_z + 4 mm]], across: y)) + repeat(rect(5.6 mm, 1.4 mm), at: mirrored([[oled_w / 2 - 0.95 mm, oled_top - oled_h - 0.7 mm]], across: y)) }
   hook_arms = extrude(hook_arm_plan, 3.6 mm, down: true)
   sketch hook_plan on xz(back_y - oled_in - 1.4 mm) { hooks = repeat(rect(3 mm, hook_h), at: mirrored([[oled_w / 2 + 0.35 mm, hook_z + hook_h / 2]], across: y)) }
   hooks = extrude(hook_plan, 1.4 mm, down: true)
@@ -75,13 +77,13 @@ part "Face plate" {
   sketch opening_plan on xz(back_y + thick) {
     eyes = circle(d: can_d, center: [-can_gap / 2, sensor_up]) + circle(d: can_d, center: [can_gap / 2, sensor_up])
     crystal = rect(5.4 mm, 12 mm, center: [0, sensor_up], corner: 1.5 mm)
-    screen = rect(30.6 mm, 15.9 mm, center: [0, lit_up], corner: 2.5 mm)
+    screen = rect(24.6 mm, 14 mm, center: [0, lit_up], corner: 2.5 mm)
     button = circle(d: button_d, center: [cheek_x, cheek_z])
     light = circle(d: 7 mm, center: [-cheek_x, cheek_z])
   }
   openings = cut(opening_plan)
   // Pocket for the glass, with room above it to slide down, and room for the solder of the display's pins
-  sketch pocket_plan on xz(back_y + glass_in) { pocket = rect(35.2 mm, 25.6 mm, center: [0, glass_low - 0.2 mm + 12.8 mm]) + rect(14 mm, 5 mm, center: [0, oled_top - 1.5 mm]) }
+  sketch pocket_plan on xz(back_y + glass_in) { pocket = rect(27.6 mm, glass_high - glass_low, center: [0, (glass_high + glass_low) / 2]) + rect(14 mm, 5 mm, center: [0, oled_top - 1 mm]) }
   pocket = cut(pocket_plan, depth: glass_in)
   // Holes for the two screws that hold the face, and the two that hold glasses, face and clips together
   mount_holes = hole(face.front, at: [[-body.ear_x, body.ear_z], [body.ear_x, body.ear_z]], d: 3.4 mm, depth: thick)

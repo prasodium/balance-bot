@@ -12,7 +12,7 @@ This is the **Build it** tab of the [3D design](https://claude.ai/artifact/2vArv
 - Wheel, inner side: from its edge down to the face of the hub. The model has 4 mm.
 - Motor shaft: how far it stands out. The model has 10 mm.
 - Battery holder: 77 mm x 41 mm.
-- Display board: 35.8 mm x 33.8 mm. Distance sensor board: 45.5 mm x 20.5 mm.
+- Display board: 27.8 mm x 28.2 mm. Distance sensor board: 45.5 mm x 20.5 mm.
 - Perfboard: 70 mm x 50 mm, 1.6 mm thick.
 - ESP32 pin rows: 25.4 mm apart.
 - If one differs, change that size in the model or ask for it, then print.
@@ -152,7 +152,7 @@ This is the **Build it** tab of the [3D design](https://claude.ai/artifact/2vArv
 ### 19. Fit the display and sensor in the face
 
 - Unsolder both boards' bent pins first, or solder the wires straight to them.
-- Display first, pins up. Lay its glass in the pocket, about 2 mm high, then slide it down behind the two hooks.
+- Display first, pins up. Lay its glass in the pocket, about 1.5 mm high, then slide it down behind the two hooks.
 - Sensor: push its two round eyes into the holes from behind.
 
 ### 20. Add the glasses and board clips

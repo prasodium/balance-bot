@@ -21,7 +21,7 @@ The holder's wires are live whenever cells are in, even switched off, and the 3 
 
 The middle wire has no fuse of its own. Keep it short, cover all of it with heat-shrink tube, and never let its bare end touch another wire.
 
-**Display: go by the names printed on its board.** Some 1.3 inch boards have `GND` and `VCC` the other way round, and swapping them can destroy it.
+**Display: go by the names printed on its board.** Some boards have `GND` and `VCC` the other way round, and swapping them can destroy it.
 
 ## Motors
 

@@ -11,8 +11,8 @@ button{font:inherit;padding:12px 14px;border:0;border-radius:10px;background:#df
 <details><summary>Gains</summary><div id="k"></div><p>These last until you switch off. To keep them, copy this into gains.h:</p><pre id="h"></pre></details>
 <details><summary>Set up</summary><p>Stopped, hold the robot where it just balances, then:</p><button onclick="g('cal')">Set balance point</button><p>Stopped and held in the air. Each wheel should roll forward, and its distance should go up:</p><button onclick="g('test?side=0')">Left wheel</button><button onclick="g('test?side=1')">Right wheel</button><p><a href="log.csv" download>Download the last 12 seconds</a> for replay.py</p></details>
 <script>
-const $=i=>document.getElementById(i),g=u=>fetch(u,{method:'POST'}).catch(()=>{});let d=0,t=0,on=0,made=0;const N=['kp','ki','kd','k_pos','k_speed'],M=[20,1,1.5,5,8];
-const pad=$('pad'),dot=$('dot');function mv(e){const r=pad.getBoundingClientRect(),x=Math.max(-1,Math.min(1,(e.clientX-r.left)/r.width*2-1)),y=Math.max(-1,Math.min(1,(e.clientY-r.top)/r.height*2-1));t=-x*2;d=-y*.4;dot.style.left=(x+1)/2*(r.width-64)+'px';dot.style.top=(y+1)/2*(r.height-64)+'px'}
+const $=i=>document.getElementById(i),g=u=>fetch(u,{method:'POST'}).catch(()=>{});let d=0,t=0,on=0,made=0;const N=['kp','ki','kd','k_pos','k_speed'],M=[20,1,1.5,8,20];
+const pad=$('pad'),dot=$('dot');function mv(e){const r=pad.getBoundingClientRect(),x=Math.max(-1,Math.min(1,(e.clientX-r.left)/r.width*2-1)),y=Math.max(-1,Math.min(1,(e.clientY-r.top)/r.height*2-1));t=-x;d=-y*.12;dot.style.left=(x+1)/2*(r.width-64)+'px';dot.style.top=(y+1)/2*(r.height-64)+'px'}
 function up(){on=d=t=0;dot.style.left='calc(50% - 32px)';dot.style.top='88px'}
 pad.onpointerdown=e=>{on=1;pad.setPointerCapture(e.pointerId);mv(e)};pad.onpointermove=e=>on&&mv(e);pad.onpointerup=pad.onpointercancel=up;
 async function mode(m){const r=await g('mode?m='+m);$('n').textContent=!r?'No connection':r.ok?(m==2?'Car: fit both casters first. It does not balance.':'Balancing: take the casters off first.'):'Press Stop first, then change this.'}

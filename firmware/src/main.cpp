@@ -189,7 +189,7 @@ static void web_start() {
   WiFi.mode(WIFI_AP); WiFi.softAP(WIFI_NAME, WIFI_PASSWORD);
   web.on("/", HTTP_GET, [] { web.send_P(200, "text/html", PAGE); });
   web.on("/state", HTTP_POST, [] {
-    ask_drive = constrain(web.arg("d").toFloat(), -MAX_SPEED, MAX_SPEED); ask_turn = constrain(web.arg("t").toFloat(), -MAX_TURN, MAX_TURN); last_phone = millis();
+    ask_drive = constrain(web.arg("d").toFloat(), -CAR_MAX_SPEED, CAR_MAX_SPEED); ask_turn = constrain(web.arg("t").toFloat(), -MAX_TURN, MAX_TURN); last_phone = millis();
     Brain b = look(); char s[320]; const float cm = 100 * 6.2831853f * WHEEL_RADIUS / COUNTS_PER_TURN;
     snprintf(s, sizeof s, "{\"say\":\"%s\",\"mode\":\"%s\",\"tilt\":%.2f,\"speed\":%.3f,\"left\":%.1f,\"right\":%.1f,\"volts\":%.2f,\"cm\":%d,\"k\":[%.4f,%.4f,%.4f,%.4f,%.4f]}", say(b), mode_name(b.mode), b.tilt * RAD_TO_DEG, b.speed,
              enc_left.count * ENCODER_LEFT_SIGN * cm, enc_right.count * ENCODER_RIGHT_SIGN * cm, volts, (int)distance_cm, b.gains.kp, b.gains.ki, b.gains.kd, b.gains.k_pos, b.gains.k_speed);

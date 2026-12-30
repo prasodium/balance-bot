@@ -89,7 +89,7 @@
    "trim": "0 deg",
    "lean": "tip.y - trim + ahead * skill",
    "push": "skill * (24 m/s2 * lean / 1 rad + 1.9 m/s * smooth(rate(tip.y), 0.01 s) / 1 rad + 2 * (x - home) / 1 s / 1 s + 2.8 * v / 1 s)",
-   "cmd": "if(go, clamp(cmd + clamp(push, -9 m/s2, 9 m/s2) * dt, -0.9 m/s, 0.9 m/s), 0 m/s)",
+   "cmd": "if(go, clamp(cmd + clamp(push, -9 m/s2, 9 m/s2) * dt, -0.205 m/s, 0.205 m/s), 0 m/s)",
    "spin": "cmd / (wheel.d / 2) * 1 rad - rate(tip.y)",
    "yaw": "on * clamp(2 * (roll + rollL - bend) / 1 s, -120 deg/s, 120 deg/s)",
    "bend": "0 deg",

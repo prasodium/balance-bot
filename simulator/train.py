@@ -41,8 +41,8 @@ def run(minutes=10, n=256, T=64, seed=0, out=os.path.join(HERE, "cnn.npz"), log=
     V = nn.Sequential(nn.Linear(7, 64), nn.Tanh(), nn.Linear(64, 64), nn.Tanh(), nn.Linear(64, 1))
     opt = torch.optim.Adam([*pi.parameters(), *V.parameters()], 7e-4)
     u = np.zeros(n); age = np.zeros(n, int); ts = np.zeros(n); best = -1e9; hist = []
-    limit = rng.integers(200, 1200, n); see = lambda: (b.sense(sim.raw), b.seen().copy())[1]; x = see(); L_ = b.look(); t0 = time.time(); it = 0; steps = 0
-    priv = lambda: np.stack([sim.lean * 6, L_["rate"] * .4, np.clip(sim.x - L_["goal_pos"], -1, 1) * 4, (sim.true_speed - L_["goal_speed"]) * 2, u, ts * 3, L_["trim"] * 15], 1).astype(np.float32)
+    limit = rng.integers(200, 1200, n); see = lambda: (b.sense(sim.raw), b.seen().copy())[1]; x = see(); L_ = b.look(); top = b.lib.brain_max_speed(); t0 = time.time(); it = 0; steps = 0
+    priv = lambda: np.stack([sim.lean * 6, L_["rate"] * .4, np.clip(sim.x - L_["goal_pos"], -1, 1) * 4, (sim.true_speed - L_["goal_speed"]) * 8, u, ts / top, L_["trim"] * 15], 1).astype(np.float32)
     try:
         while time.time() - t0 < minutes * 60:
             X, S, A, L, R, D, B = [], [], [], [], [], [], []
@@ -53,10 +53,10 @@ def run(minutes=10, n=256, T=64, seed=0, out=os.path.join(HERE, "cnn.npz"), log=
                 X.append(x.copy()); S.append(s); A.append(a.astype(np.float32)); L.append(-.5 * ((a - mu) / sd) ** 2 - np.log(sd))
                 left, right = b.act(np.clip(a, -1, 1)); new = (left + right) / 2; sim.step(left, right); goal, want = L_["goal_pos"], L_["goal_speed"]
                 k = np.where(rng.random(n) < .002)[0]
-                if len(k): sim.push(k, rng.uniform(-.3, .3, len(k)))
-                k = np.where(rng.random(n) < .004)[0]; ts[k] = np.where(rng.random(len(k)) < .5, 0, rng.uniform(-.35, .35, len(k))); b.ask(ts)
+                if len(k): sim.push(k, rng.uniform(-.2, .2, len(k)))
+                k = np.where(rng.random(n) < .004)[0]; ts[k] = np.where(rng.random(len(k)) < .5, 0, rng.uniform(-top, top, len(k))); b.ask(ts)
                 far = np.abs(sim.x - goal); tilt = sim.lean
-                r = (np.exp(-(tilt / .06) ** 2) + .5 * np.exp(-(far / .1) ** 2) + .4 * np.exp(-((sim.true_speed - want) / .2) ** 2) - .15 * (new - u) ** 2 - .03 * new ** 2
+                r = (np.exp(-(tilt / .06) ** 2) + .5 * np.exp(-(far / .1) ** 2) + .4 * np.exp(-((sim.true_speed - want) / .06) ** 2) - .15 * (new - u) ** 2 - .03 * new ** 2
                      - .3 * (np.abs(sim.lean) > .2) - .3 * np.maximum(np.abs(sim.true_speed) - .6, 0) - .6 * np.minimum(far, 1))
                 u = new; age += 1; dead = sim.fallen | (far > 1.0); cut = age > limit
                 r = np.where(dead, -5, r); x = see(); L_ = b.look()

@@ -48,7 +48,7 @@ Or print the STL files, one of each, lying as they load:
 | Wheel | 44 mm across, 18 mm wide, hub about 4 mm below the edge, 20 mm or more of room inside the teeth |
 | Battery holder | Up to 77.5 x 41 mm and 20.4 mm tall, wires at its ends |
 | Circuit board | Up to 70.5 x 50.3 x 1.6 mm |
-| Display, 1.3 inch, 4 pins | Up to 35.8 x 33.8 mm, glass 34.5 x 23 mm |
+| Display, 0.96 inch, 4 pins | 27 to 27.7 mm wide, up to 28 mm tall. The glass starts 3.5 to 5 mm below the board's pin edge |
 | Distance sensor | Up to 45.5 x 20.5 mm, eyes 26 mm apart |
 | Ball casters | 15 mm tall, 22 mm wide, screws 15 to 16 mm apart |
 | ESP32 | Pin rows 25.4 mm apart. With 22.86 mm the small modules under it don't fit |

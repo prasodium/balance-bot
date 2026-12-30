@@ -13,7 +13,7 @@ import numpy as np, mujoco, mujoco.viewer
 import brain, robot
 from sim import Sim
 
-RANGES = {"Kp": (0, 20), "Ki": (0, 1), "Kd": (0, 1.5), "K_pos": (0, 5), "K_speed": (0, 8)}
+RANGES = {"Kp": (0, 20), "Ki": (0, 1), "Kd": (0, 1.5), "K_pos": (0, 8), "K_speed": (0, 20)}
 ZERO = np.array([0])
 
 
@@ -32,10 +32,10 @@ def main():
 
     def key(k):
         c = {265: "up", 264: "down", 263: "left", 262: "right", 32: "stop"}.get(k, chr(k) if k < 256 else "")
-        if c == "up": S["drive"] = min(S["drive"] + .1, .4)
-        elif c == "down": S["drive"] = max(S["drive"] - .1, -.4)
-        elif c == "left": S["turn"] = min(S["turn"] + .5, 2)
-        elif c == "right": S["turn"] = max(S["turn"] - .5, -2)
+        if c == "up": S["drive"] = min(S["drive"] + .02, .08)
+        elif c == "down": S["drive"] = max(S["drive"] - .02, -.08)
+        elif c == "left": S["turn"] = min(S["turn"] + .25, 1)
+        elif c == "right": S["turn"] = max(S["turn"] - .25, -1)
         elif c == "stop": S.update(drive=0.0, turn=0.0)
         else: S["do"] = c
 
@@ -47,7 +47,7 @@ def main():
         while v.is_running() and not (a.seconds and n * robot.DT > a.seconds):
             do, S["do"] = S["do"], None
             if do in ("R", "B", "N"): restart(do == "B")
-            if do in ("P", "O"): sim.push(ZERO, .25 if do == "P" else -.25)
+            if do in ("P", "O"): sim.push(ZERO, .1 if do == "P" else -.1)
             if n % 100 == 0 and brain.stamp() != code:       # you saved a change to the robot's code
                 code = brain.stamp()
                 try:

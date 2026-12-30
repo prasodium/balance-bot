@@ -55,7 +55,7 @@ def load():
         getattr(lib, name).argtypes = args; getattr(lib, name).restype = None
     lib.brain_stuck.argtypes = [P]; lib.brain_stuck.restype = I; lib.brain_switch.argtypes = [P, I]; lib.brain_switch.restype = I
     lib.brain_size.restype = I; lib.brains_new.argtypes = [I]; lib.brains_new.restype = P; lib.brain_cnn.argtypes = [F]; lib.brain_cnn.restype = ctypes.c_float
-    for n in ("brain_dt", "brain_wheel_radius", "brain_counts"): getattr(lib, n).restype = ctypes.c_float
+    for n in ("brain_dt", "brain_wheel_radius", "brain_counts", "brain_max_speed", "brain_car_speed"): getattr(lib, n).restype = ctypes.c_float
     return lib
 
 

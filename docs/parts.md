@@ -5,11 +5,11 @@
 | Part | Count | Note |
 |---|---|---|
 | SmartElex ESP32-S3 development board | 1 | Pin rows 25.4 mm apart in the design. Measure yours |
-| N20 gear motor with encoder, 6 V, about 500 rpm | 2 | Board labels M1, GND, C1, C2, VCC, M2 |
+| N20 gear motor with encoder, 6 V, about 100 rpm (150:1 gearbox) | 2 | Board labels M1, GND, C1, C2, VCC, M2 |
 | Wheel, 44 mm x 18 mm, D-shaped hole | 2 | |
 | MPU6050 module (GY-521) | 1 | Sits exactly between the wheels |
 | TB6612FNG motor driver | 1 | You wrote "tb6601". Check that yours says TB6612 |
-| 1.3 inch OLED, 128x64, 4 pins (I2C) | 1 | Board 35.4 x 33.5 mm. Usually an SH1106 chip |
+| 0.96 inch OLED, 128x64, 4 pins (I2C) | 1 | Board about 27.3 x 27.8 mm. Usually an SSD1306 chip. Not the 7-pin (SPI) one |
 | HC-SR04 distance sensor | 1 | Her eyes |
 | Single-sided perfboard, 5 x 7 cm | 1 | Used whole, not cut |
 | 18650 cell, same type, from a known brand | 2 | Together about 8.4 V when full |

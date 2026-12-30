@@ -395,7 +395,7 @@
   },
   {
    "title": "Fit the display and sensor in the face",
-   "note": "Unsolder both boards' bent pins first, or solder the wires straight to them.\nDisplay first, pins up. Lay its glass in the pocket, about 2 mm high, then slide it down behind the two hooks.\nSensor: push its two round eyes into the holes from behind.",
+   "note": "Unsolder both boards' bent pins first, or solder the wires straight to them.\nDisplay first, pins up. Lay its glass in the pocket, about 1.5 mm high, then slide it down behind the two hooks.\nSensor: push its two round eyes into the holes from behind.",
    "moves": [
     {
      "add": "oled",
@@ -404,7 +404,7 @@
      "slide": [
       0,
       0,
-      "2.3 mm"
+      "1.6 mm"
      ]
     },
     {

@@ -24,10 +24,10 @@
 #define PIN_SDA 8
 #define PIN_SCL 9
 
-// Display (1.3 inch, 4 pins, I2C). It has its own two wires, so that drawing never holds up the motion sensor
+// Display (0.96 inch, 4 pins, I2C). It has its own two wires, so that drawing never holds up the motion sensor
 #define PIN_OLED_SCL 12
 #define PIN_OLED_SDA 11
-#define OLED_SH1106  1      // most 1.3 inch displays have an SH1106 chip. If the picture sits 2 dots to the side or shows noise at an edge, use 0 (SSD1306)
+#define OLED_SH1106  0      // most 0.96 inch displays have an SSD1306 chip, so this is 0. If the picture sits 2 dots to the side or shows noise at an edge, use 1 (SH1106)
 
 // Distance sensor, button, light, battery
 #define PIN_TRIG    2
