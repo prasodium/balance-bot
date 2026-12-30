@@ -24,6 +24,8 @@ PETG, 0.2 mm layers, 0.4 mm nozzle, no supports. About 108 g in all.
 2. `plate-1-white`: frame, face, bow.
 3. `plate-3-black`: headband, paws, glasses, two board clips.
 
+Her name on the frame's back is sunk 0.8 mm deep and prints in the frame's color. Fill it with a black marker or paint (white on a black frame).
+
 Or print the STL files, one of each, lying as they load:
 
 | Part | Walls | Infill |

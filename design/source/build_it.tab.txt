@@ -252,7 +252,7 @@
   },
   {
    "title": "Put the nuts in the frame",
-   "note": "Four in the hex seats of the lower floor, two in the side bosses at the top.\nHold each with a tiny dab of glue around its edge.\nLay a strip of tape over the four lower nuts, so no solder joint can touch them.",
+   "note": "Color the sunken letters 2mi on the back with a fine black permanent marker or black paint, and let it dry.\nThen the nuts: four in the hex seats of the lower floor, two in the side bosses at the top.\nHold each with a tiny dab of glue around its edge.\nLay a strip of tape over the four lower nuts, so no solder joint can touch them.",
    "moves": [
     {
      "on": "body",

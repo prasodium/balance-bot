@@ -86,6 +86,18 @@ part "Frame" {
     love = move(heart(5.6 mm), by: [20 mm, z0 - 7.6 mm])
   }
   switch_hole = cut(switch_plan, depth: 4 mm)
+  // Her name between them, sunk into the back and colored black.
+  // why: cut right through, the white inside would show and nobody could read it. It's mirrored here, so it reads the right way round from behind
+  let name_deep = 0.8 mm
+  sketch name_plan on xz(name_deep - back_y) {
+    two = text("2", height: 7.4 mm, font: bold, at: [-7.6 mm, 0], align: center)
+    em = text("m", height: 7.4 mm, font: bold, at: [1.7 mm, 0], align: center)
+    stem = rect(1.9 mm, 5.6 mm, center: [9.3 mm, 2.8 mm])
+    dot = circle(d: 2.2 mm, center: [9.3 mm, 8 mm])
+    name = move(mirror(two + em + stem + dot, across: y), by: [1.4 mm, z0 - 11.1 mm])
+  }
+  name_cut = cut(name_plan, depth: name_deep)
+  color name_cut "#2b2c2e"
 
   // Side view of the head: walls beside the batteries, highest where the headband sits.
   // why: the back slopes at 45 degrees, so it prints without support

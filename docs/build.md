@@ -105,7 +105,8 @@ This is the **Build it** tab of the [3D design](https://claude.ai/artifact/2vArv
 
 ### 11. Put the nuts in the frame
 
-- Four in the hex seats of the lower floor, two in the side bosses at the top.
+- Color the sunken letters 2mi on the back with a fine black permanent marker or black paint, and let it dry.
+- Then the nuts: four in the hex seats of the lower floor, two in the side bosses at the top.
 - Hold each with a tiny dab of glue around its edge.
 - Lay a strip of tape over the four lower nuts, so no solder joint can touch them.
 
