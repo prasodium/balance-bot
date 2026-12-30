@@ -1,7 +1,7 @@
 """Try the robot in your browser, on your own computer:  python tryit.py
 It runs the robot's own code from ../firmware/lib/brain against the simulated robot. Nothing is sent to the internet.
 
-Two scenes: "Learn to balance" and "Drive by phone".
+Two scenes: "Learn to balance" and "Drive by phone". "Car" puts it on two casters and drives it without balancing.
 Leave it open while you edit brain.cpp, settings.h or gains.h: save the file and the page runs the new code within a second.
 Stop it with Ctrl+C."""
 import argparse, json, math, os, queue, re, threading, time, webbrowser
@@ -12,6 +12,7 @@ import brain, robot
 from sim import Sim
 
 ZERO = np.array([0])
+MODES = dict(pid=brain.PID, cnn=brain.CNN, car=brain.CAR)
 WEB, MESHES = os.path.join(robot.HERE, "web"), os.path.join(robot.HERE, "meshes")
 TYPES = {".html": "text/html; charset=utf-8", ".js": "text/javascript", ".stl": "model/stl", ".txt": "text/plain; charset=utf-8"}
 TOY = (0.95, 0.0, 0.055)        # the teddy: x, y and radius in m
@@ -33,7 +34,7 @@ class World:
         self.code = brain.stamp(); self.build()
 
     def build(self):
-        cfg = robot.load(bumpers=self.paws)
+        cfg = robot.load(bumpers=self.paws, casters=self.mode == brain.CAR)
         if self.scene == "drive": x, y, r = TOY; cfg["scenery"] = f'<geom name="toy" type="cylinder" pos="{x} {y} .07" size="{r} .07" friction=".5 .003 .0001"/>'
         self.sim = Sim(1, cfg, seed=self.seed, threads=1); self.new_brain(); self.restart()
 
@@ -61,9 +62,12 @@ class World:
         elif k in ("nudge", "shove"): self.sim.push(ZERO, (-1 if c.get("back") else 1) * (.1 if k == "nudge" else .5))
         elif k == "restart": self.restart()
         elif k == "robot": self.seed += 1; self.build()
-        elif k == "scene" and v in ("learn", "drive"): self.scene = v; self.build()
-        elif k == "mode" and v in ("pid", "cnn"): self.mode = brain.CNN if v == "cnn" else brain.PID; self.new_brain(); self.restart()
-        elif k == "paws": self.paws = bool(v); self.build()
+        elif k == "scene" and v in ("learn", "drive"): self.scene = v; self.mode = brain.PID if v == "learn" and self.mode == brain.CAR else self.mode; self.build()
+        elif k == "mode" and v in MODES:
+            self.mode = MODES[v]
+            if v == "car": self.scene, self.paws = "drive", True      # the casters sit in the paws
+            self.build()
+        elif k == "paws": self.paws = bool(v) or self.mode == brain.CAR; self.build()
 
     def gap(self):
         """What the distance sensor would say, in cm, or -1 with nothing in front."""
@@ -95,7 +99,7 @@ class World:
         if why: self.note = ("It was speeding away" if why == 2 else "A wheel was blocked") + ", so the motors were cut. Here it starts again by itself. The real robot stays off until you press Stop, then Start."; self.note_ends = self.t + 8
         elif self.note_ends and self.t > self.note_ends: self.note = ""; self.note_ends = 0
         if self.down > 1.2: self.tries += 1; self.place()
-        self.last = dict(q=[round(float(v), 5) for v in s.state[0, 1:1 + s.nq]], scene=self.scene, mode="cnn" if self.mode == brain.CNN else "pid", paws=self.paws, on=self.on, tries=self.tries,
+        self.last = dict(q=[round(float(v), 5) for v in s.state[0, 1:1 + s.nq]], scene=self.scene, mode=next(k for k, m in MODES.items() if m == self.mode), paws=self.paws, on=self.on, tries=self.tries,
                          skill=round(self.skill, 2), steady=self.up > 1.5, tilt=round(math.degrees(s.lean[0]), 1), speed=round(float(s.true_speed[0]) * 100), moved=round(float(s.x[0]) * 100),
                          gap=round(gap), stop=self.close, note=self.note)
 
@@ -132,7 +136,7 @@ def handler(world):
             if not self.mine(): return
             path = urlparse(self.path).path
             if path == "/robot":
-                c = robot.load(bumpers=True); return self.send(json.dumps(dict(look=c["look"], wheel=c["wheel_diameter"] / 2000, side=c["wheel_centre_x"] / 1000, toy=TOY)).encode(), "application/json")
+                c = robot.load(bumpers=True, casters=True); return self.send(json.dumps(dict(look=c["look"], wheel=c["wheel_diameter"] / 2000, side=c["wheel_centre_x"] / 1000, toy=TOY)).encode(), "application/json")
             if path == "/live": return self.live()
             name = os.path.basename(path) or "index.html"; folder = MESHES if path.startswith("/meshes/") else WEB; full = os.path.join(folder, name); kind = TYPES.get(os.path.splitext(name)[1])
             if not kind or not os.path.isfile(full): return self.send_error(404)

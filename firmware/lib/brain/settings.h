@@ -34,6 +34,13 @@ constexpr float AWAY_TIME = 0.60f;        // s. In simulation, robots that recov
 constexpr float START_TILT = 0.26f;       // rad (15 degrees): it starts again only when held this upright...
 constexpr float START_TIME = 0.80f;       // s ...and this long without moving
 
+// Car mode: an ordinary car on two casters. Nothing balances, and each wheel holds its own speed
+constexpr float CAR_FULL_SPEED = 1.10f;   // m/s at full power with nothing to push. Only a first guess: the encoders correct it
+constexpr float CAR_PUSH = 0.12f;         // extra power to get a wheel going
+constexpr float CAR_KP = 0.8f;            // power for each m/s that a wheel is off
+constexpr float CAR_KI = 8.0f;            // how fast it adds power when a wheel stays off
+constexpr float CAR_TILT = 0.17f;         // rad (10 degrees): past this the motors are off. Without casters it leans 12 degrees on a paw, so it won't drive
+
 // The CNN
 // 1 = the PID balances and the CNN learns to improve on it. 0 = the CNN learns everything from nothing.
 // Train again after you change either number, or the gains.

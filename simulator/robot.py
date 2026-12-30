@@ -10,15 +10,17 @@ DT_PHYS = 0.001
 DT = SUB * DT_PHYS        # 5 ms: the controller runs at 200 Hz, as on the ESP32
 
 
-def load(path=None, bumpers=None):
-    """bumpers: True or False overrides robot.json's "fitted"."""
+def load(path=None, bumpers=None, casters=False):
+    """bumpers: True or False overrides robot.json's "fitted". casters: the two ball casters for car mode, which sit in the bumpers."""
     with open(path or os.path.join(HERE, "robot.json"), encoding="utf-8") as f: c = json.load(f)
     on = c["bumpers"]["fitted"] if bumpers is None else bumpers
     c["body"] = c["body"] if on else c["body_without_bumpers"]
     if not on: c["bumpers"] = None; c["look"] = [x for x in c["look"] if x[0] != "bumpers.stl"]
+    if not casters: c["casters"] = None; c["look"] = [x for x in c["look"] if x[0] != "casters.stl"]
     return c
 
 
+# midphase is MuJoCo's quick test for parts that might touch. It goes wrong when sim.py moves the balance point, and then misses contacts with the floor
 def xml(cfg, sliders=None, plain=True):
     r = cfg["wheel_diameter"] / 2000
     b, m = cfg.get("bumpers"), cfg["motor"]
@@ -57,6 +59,9 @@ def xml(cfg, sliders=None, plain=True):
     tips = "" if not b else "".join(
         f'<geom name="bumper_{n}" type="capsule" zaxis="0 1 0" pos="{s*reach} 0 {tip_z}" size="{tr} {hw-tr}" mass="0" friction=".35 .003 .0001" rgba=".12 .48 .55 {1 if plain else 0}"/>'
         for n, s in (("front", 1), ("back", -1)))
+    if cfg.get("casters"):      # smooth balls that slide: priority makes their own low friction count, not the floor's. They are hard, so they don't sink in
+        k = cfg["casters"]; kr = k["ball_radius"] / 1000
+        tips += "".join(f'<geom name="caster_{n}" type="sphere" pos="{s*k["reach"]/1000} 0 {k["gap"]/1000 + kr - r}" size="{kr}" mass="{k["mass_g"]/1000}" priority="1" solref=".004 1" friction="{k["friction"]} .003 .0001" rgba=".8 .8 .8 {1 if plain else 0}"/>' for n, s in (("front", 1), ("back", -1)))
     extra = "" if not sliders else "".join(
         f'<general name="{n}" joint="shaft_left" ctrlrange="{lo} {hi}" gainprm="0"/>' for n, (lo, hi) in sliders.items())
     # The motor turns voltage into torque and loses torque with speed, as a real DC motor does
@@ -65,7 +70,7 @@ def xml(cfg, sliders=None, plain=True):
         for s in ("left", "right"))
     return f'''<mujoco model="balance bot">
   <compiler meshdir="{HERE}/meshes"/>
-  <option timestep="{DT_PHYS}" integrator="implicitfast" cone="elliptic" impratio="5"/>
+  <option timestep="{DT_PHYS}" integrator="implicitfast" cone="elliptic" impratio="5"><flag midphase="disable"/></option>
   <visual><global offwidth="1280" offheight="720" azimuth="125" elevation="-15"/><map znear=".01"/></visual>
   <statistic extent=".25" center="0 0 .05"/>
   <asset>

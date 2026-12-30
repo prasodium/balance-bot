@@ -24,6 +24,7 @@ API void brains_act(Brain *b, int n, In cnn, float *left, float *right) {      /
 API void brains_arm(Brain *b, int n, int on) { for (int i = 0; i < n; i++) b[i].armed = on; }
 API int brain_stuck(const Brain *b) { return b->stuck ? (b->away ? 2 : 1) : 0; }      // 1: blocked, 2: ran away
 API void brains_ask(Brain *b, int n, In drive, In turn) { for (int i = 0; i < n; i++) { b[i].drive = drive[i]; b[i].turn = turn[i]; } }
+API int brain_switch(Brain *b, int mode) { return brain_set_mode(*b, mode); }      // as the phone does: it may refuse
 API void brains_mode(Brain *b, int n, int mode) { for (int i = 0; i < n; i++) b[i].mode = mode; }
 API void brains_gains(Brain *b, int n, In g) { for (int i = 0; i < n; i++, g += 5) b[i].gains = {g[0], g[1], g[2], g[3], g[4]}; }
 API void brains_look(Brain *b, int n, float *out) {

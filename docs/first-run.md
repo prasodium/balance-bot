@@ -56,3 +56,24 @@ Test each of these yourself before you rely on it. **If it falls or gets stuck a
 - Use the **Gains** sliders on the phone. When it's good, copy the numbers into `firmware/lib/brain/gains.h`, so the simulator uses them too.
 - After a fall, download the log and run `python replay.py log.csv` to see what happened.
 - If the robot behaves differently from the simulator, follow [match-your-robot.md](match-your-robot.md).
+
+## 7. Car mode
+
+Drive her as an ordinary car on two ball casters. She doesn't balance in this mode, so it's also an easy way to test the motors and the phone page first.
+
+1. Press **Stop**, switch the power off and take the paws off. Push a ball caster into the pocket in each paw, ball down, and hold it with its own two small screws from above. Bolt the paws back on and switch her on again. The paws in `design/` are still the older ones without these pockets.
+2. Put her on the floor and press **Car**. It only changes while she's stopped.
+3. Press **Start**. After about a second the display says "Driving", and you can use the drag pad.
+
+She remembers car mode when you switch her off. **Before you balance again, press Stop, take both casters off, then press PID or CNN.** She can't balance with the casters on.
+
+In car mode the program is meant to cut the motors when:
+
+- she tips more than 10 degrees. It also won't start past that, so without casters she shouldn't drive off while lying on a paw. If it keeps saying "Stand it level", check the casters and the floor
+- a wheel gets more than half power but barely turns for a second
+- a wheel goes at least 0.4 m/s faster or slower than you asked for 0.6 s
+- the battery is low, or the motion sensor stops answering
+
+She also stops driving when the phone loses its connection, or when something is close in front. She doesn't look behind or down, so keep her away from stairs and table edges.
+
+If a direction is wrong, press **Stop** and go back to [the direction checks](#3-check-the-directions). With an encoder direction wrong, car mode also speeds up to full power until the program cuts it.

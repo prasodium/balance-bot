@@ -42,6 +42,7 @@ Your browser opens a page where you can switch the robot on, push it, and drive 
 |---|---|
 | Learn to balance | It starts leaning on a paw. Switch it on: it tries, fails and tries again until it balances. Then nudge or shove it. This is a demonstration that makes the gains stronger with each try. `train.py` does the real learning |
 | Drive by phone | Hold the buttons or the arrow keys. It should stop before it reaches the teddy |
+| Drive by phone, with **Car** pressed | An ordinary car: two ball casters hold it up, and nothing balances |
 
 You can also switch between PID and CNN, take the paws off, or get a new robot with slightly different parts.
 
@@ -113,10 +114,10 @@ How many of 300 simulated robots, each a little different, stayed balanced. A ro
 | Test, with paws (bumpers) | PID | CNN |
 |---|---|---|
 | Stand still for 10 s | 300, within 4 cm | 300, within 24 cm |
-| Get up from a paw | 300, within 4 cm | 300, within 15 cm |
+| Get up from a paw | 300, within 4 cm | 300, within 14 cm |
 | Recover from a 0.2 m/s knock | 299, within 6 cm | 300, within 15 cm |
-| Recover from a 0.4 m/s knock | 195, within 8 cm | 282, within 15 cm |
-| Drive at 0.25 m/s | 287, within 18 cm | 297, within 5 cm |
+| Recover from a 0.4 m/s knock | 152, within 8 cm | 282, within 15 cm |
+| Drive at 0.25 m/s | 278, within 20 cm | 296, within 5 cm |
 
 | Test, without paws | PID | CNN |
 |---|---|---|
@@ -129,6 +130,21 @@ How many of 300 simulated robots, each a little different, stayed balanced. A ro
 The CNN drives better and, with paws, recovers better from hard knocks. The PID stands closer to its spot.
 
 **Runaway cutoff:** after a hard knock with the paws on, the robot can end up leaning on a paw and speeding away. The program now cuts the motors after 0.6 s of that. In simulation this stopped every runaway, within about 60 cm, and hardly changed the results above. It hasn't been tested on a real robot, so keep a hand near the switch and test on the floor.
+
+The results with paws were corrected in December 2026. Before that, the simulator missed some contacts between the paws and the floor, which made the PID look better than it is after a hard knock (195 instead of 152).
+
+## Car mode
+
+With two ball casters screwed into the paws, she can also drive as an ordinary car. Press **Car** on the phone page. She doesn't balance then: the casters hold her up, and each wheel keeps the speed you ask for. [How to use it](docs/first-run.md#7-car-mode).
+
+| Test, 60 simulated robots on casters | Result |
+|---|---|
+| Stand still | moved less than 1 cm |
+| Drive at 0.25 m/s | all kept their speed, at most 3 degrees off course |
+| Turn on the spot | all turned, some slowly in the first second |
+| Block a wheel | motors cut after 1.2 s |
+
+How well a real caster slides is a guess in the simulator, so expect some difference.
 
 The firmware compiles for the ESP32-S3, but it hasn't run on a real robot.
 

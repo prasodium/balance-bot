@@ -19,6 +19,14 @@
   "tip_radius": 1,
   "half_width": 37.8
  },
+ "casters": {
+  "_help": "two ball casters in the paws, only for car mode. gap is how far the balls are off the floor when it stands level. friction is a guess",
+  "reach": 34.4,
+  "gap": 1,
+  "ball_radius": 6,
+  "mass_g": 6,
+  "friction": 0.1
+ },
  "imu_mm": [0, 0, 40],
  "wheel_diameter": 42,
  "wheel_width": 17.5,
@@ -53,6 +61,7 @@
   ["body14.stl", "#e8a33d"],
   ["body15.stl", "#f4f4f0"],
   ["body16.stl", "#f6f6f3"],
-  ["bumpers.stl", "#2b2c2e"]
+  ["bumpers.stl", "#2b2c2e"],
+  ["casters.stl", "#e6e2d6"]
  ]
 }

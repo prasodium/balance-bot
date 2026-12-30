@@ -16,7 +16,7 @@ void brain_init(Brain &b) {
 void brain_reset(Brain &b) {
   b.running = false; b.fresh = true; b.timer = 0;
   b.trim = b.command = b.goal_speed = 0;
-  b.wheel_left = b.wheel_right = b.stuck_left = b.stuck_right = b.away_time = 0;
+  b.wheel_left = b.wheel_right = b.stuck_left = b.stuck_right = b.away_time = b.car_left = b.car_right = 0;
   memset(b.hist, 0, sizeof b.hist);
 }
 
@@ -80,8 +80,20 @@ static float pid(const Brain &b) {
 
 float brain_mix(const Brain &b, float cnn) { return limit(CNN_BASE * pid(b) + CNN_REACH * cnn, 1); }
 
-float brain_think(const Brain &b) { return b.mode == MODE_CNN ? brain_mix(b, cnn_forward(b.hist)) : pid(b); }
+float brain_think(const Brain &b) { if (b.mode == MODE_CAR) return 0; return b.mode == MODE_CNN ? brain_mix(b, cnn_forward(b.hist)) : pid(b); }
 
+// Car: one wheel's power, from the speed it should have and the speed it has
+static float car_wheel(float &extra, float goal, float speed) {
+  if (goal == 0 && fabsf(speed) < 0.02f) { extra = 0; return 0; }     // standing still: motor off
+  if (goal * extra < 0 && goal * speed <= 0) extra = 0;               // asked to go the other way: forget the old push
+  float err = goal - speed;
+  extra = limit(extra + CAR_KI * err * DT, 0.8f);
+  return limit(goal / CAR_FULL_SPEED + (goal > 0 ? CAR_PUSH : goal < 0 ? -CAR_PUSH : 0) + CAR_KP * err + extra, 1);
+}
+bool brain_set_mode(Brain &b, int mode) {
+  if ((mode == MODE_CAR) != (b.mode == MODE_CAR) && (b.armed || b.running)) return false;
+  b.mode = mode; return true;
+}
 // Counts up while something is wrong and down while it isn't, so short jerks don't hide it
 static bool lasts(float &timer, bool wrong, float time) {
   timer = wrong ? timer + DT : (timer > DT ? timer - DT : 0);
@@ -93,10 +105,12 @@ static bool blocked(float &timer, float power, float speed) {
 
 // 3. Share it between the wheels, and cut the motors when it has fallen, is stuck, runs away or was picked up
 Motors brain_act(Brain &b, float command) {
-  bool upright = fabsf(b.tilt) < START_TILT && fabsf(b.rate) < 0.5f;
+  const bool car = b.mode == MODE_CAR;
+  const float lean = car ? b.tilt + b.zero : b.tilt;        // a car should be level. Its balance point doesn't matter
+  bool upright = fabsf(lean) < (car ? CAR_TILT : START_TILT) && fabsf(b.rate) < 0.5f;
   if (b.running) {
     b.timer = fabsf(b.speed) > STOP_SPEED ? b.timer + DT : 0;
-    if (!b.armed || fabsf(b.tilt) > STOP_TILT || b.timer > STOP_TIME) { b.running = false; b.timer = 0; }
+    if (!b.armed || fabsf(lean) > (car ? CAR_TILT : STOP_TILT) || b.timer > STOP_TIME) { b.running = false; b.timer = 0; }
   } else {
     if (!b.armed) b.stuck = b.away = false;
     b.timer = b.armed && !b.stuck && upright ? b.timer + DT : 0;
@@ -106,8 +120,15 @@ Motors brain_act(Brain &b, float command) {
   b.command = limit(command, 1);
   float t = limit(TURN_GAIN * (b.goal_heading - b.heading), TURN_LIMIT);
   Motors m = {limit(b.command - t, 1), limit(b.command + t, 1)};
+  float off = fabsf(b.speed - b.goal_speed);                // how far its speed is from what was asked
+  if (car) {
+    float side = limit(b.turn, MAX_TURN) * TRACK / 2, l = b.goal_speed - side, r = b.goal_speed + side;
+    m = {car_wheel(b.car_left, l, b.wheel_left), car_wheel(b.car_right, r, b.wheel_right)};
+    off = fmaxf(fabsf(b.wheel_left - l), fabsf(b.wheel_right - r));
+    b.command = (m.left + m.right) / 2;
+  }
   bool l = blocked(b.stuck_left, m.left, b.wheel_left), r = blocked(b.stuck_right, m.right, b.wheel_right);
-  b.away = lasts(b.away_time, fabsf(b.speed - b.goal_speed) > AWAY_SPEED, AWAY_TIME);
+  b.away = lasts(b.away_time, off > AWAY_SPEED, AWAY_TIME);
   if (l || r || b.away) { b.stuck = true; b.running = false; b.timer = b.command = 0; return {0, 0}; }
   return m;
 }

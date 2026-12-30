@@ -126,7 +126,7 @@ static void balance_task(void *) {
       if (++cal_n == 200) { portENTER_CRITICAL(&lock); brain.zero = cal_sum / 200; portEXIT_CRITICAL(&lock); cal_sum = 0; cal_n = 0; calibrating = 2; while (calibrating == 2) vTaskDelay(1); tick = xTaskGetTickCount(); }
     }
 
-    bool phone = millis() - last_phone < 500;       // no word from the phone: stop driving, keep balancing
+    bool phone = millis() - last_phone < 500;       // no word from the phone: stop driving
     float drive = phone ? ask_drive : 0, turn = phone ? ask_turn : 0;
     // Once it has stopped for something, it waits for 15 cm more room. Without that it goes on and off, and rocks into it
     static bool close = false;
@@ -171,7 +171,16 @@ static const char *say(const Brain &b) {
   if (volts < BATTERY_LOW) return volts < 4 ? "Battery off" : "Battery low";
   if (calibrating) return "Measuring";
   if (b.stuck) return b.away ? "Ran off: press Stop" : "Stuck: press Stop";
+  if (b.mode == MODE_CAR) return b.running ? "Driving" : b.armed ? "Stand it level" : "Stopped";
   return b.running ? "Balancing" : b.armed ? "Hold it upright" : "Stopped";
+}
+static const char *mode_name(int m) { return m == MODE_CAR ? "Car" : m == MODE_CNN ? "CNN" : "PID"; }
+// It remembers car mode after you switch off, so that it doesn't try to balance on its casters
+static bool set_mode(int m) {
+  if (m < MODE_PID || m > MODE_CAR) return false;
+  portENTER_CRITICAL(&lock); bool ok = brain_set_mode(brain, m); portEXIT_CRITICAL(&lock);
+  if (ok && store.getBool("car", false) != (m == MODE_CAR)) store.putBool("car", m == MODE_CAR);
+  return ok;
 }
 static void web_start() {
   WiFi.mode(WIFI_AP); WiFi.softAP(WIFI_NAME, WIFI_PASSWORD);
@@ -179,12 +188,12 @@ static void web_start() {
   web.on("/state", HTTP_POST, [] {
     ask_drive = constrain(web.arg("d").toFloat(), -MAX_SPEED, MAX_SPEED); ask_turn = constrain(web.arg("t").toFloat(), -MAX_TURN, MAX_TURN); last_phone = millis();
     Brain b = look(); char s[320]; const float cm = 100 * 6.2831853f * WHEEL_RADIUS / COUNTS_PER_TURN;
-    snprintf(s, sizeof s, "{\"say\":\"%s\",\"cnn\":%d,\"tilt\":%.2f,\"speed\":%.3f,\"left\":%.1f,\"right\":%.1f,\"volts\":%.2f,\"cm\":%d,\"k\":[%.4f,%.4f,%.4f,%.4f,%.4f]}", say(b), b.mode == MODE_CNN, b.tilt * RAD_TO_DEG, b.speed,
+    snprintf(s, sizeof s, "{\"say\":\"%s\",\"mode\":\"%s\",\"tilt\":%.2f,\"speed\":%.3f,\"left\":%.1f,\"right\":%.1f,\"volts\":%.2f,\"cm\":%d,\"k\":[%.4f,%.4f,%.4f,%.4f,%.4f]}", say(b), mode_name(b.mode), b.tilt * RAD_TO_DEG, b.speed,
              enc_left.count * ENCODER_LEFT_SIGN * cm, enc_right.count * ENCODER_RIGHT_SIGN * cm, volts, (int)distance_cm, b.gains.kp, b.gains.ki, b.gains.kd, b.gains.k_pos, b.gains.k_speed);
     web.send(200, "application/json", s);
   });
   web.on("/arm", HTTP_POST, [] { arm(web.arg("on") == "1"); web.send(204); });
-  web.on("/mode", HTTP_POST, [] { portENTER_CRITICAL(&lock); brain.mode = web.arg("cnn") == "1" ? MODE_CNN : MODE_PID; portEXIT_CRITICAL(&lock); web.send(204); });
+  web.on("/mode", HTTP_POST, [] { web.send(web.hasArg("m") && set_mode(web.arg("m").toInt()) ? 204 : 409); });
   web.on("/cal", HTTP_POST, [] { calibrate(); web.send(204); });
   web.on("/test", HTTP_POST, [] { if (!look().armed && volts >= BATTERY_LOW) { test_side = web.arg("side").toInt(); test_steps = 160; } web.send(204); });
   web.on("/gains", HTTP_POST, [] {
@@ -211,7 +220,7 @@ void setup() {
   for (int p : {PIN_AIN1, PIN_AIN2, PIN_BIN1, PIN_BIN2, PIN_STBY, PIN_TRIG}) { pinMode(p, OUTPUT); digitalWrite(p, LOW); }
   pwm_start(PIN_PWMA, 0); pwm_start(PIN_PWMB, 1); motors(0, 0);
   Serial.begin(115200); pinMode(PIN_BUTTON, INPUT_PULLUP); pinMode(PIN_ECHO, INPUT); analogSetPinAttenuation(PIN_BATTERY, ADC_11db);
-  store.begin("bot"); brain_init(brain); brain.zero = store.getFloat("zero", 0);
+  store.begin("bot"); brain_init(brain); brain.zero = store.getFloat("zero", 0); if (store.getBool("car", false)) brain.mode = MODE_CAR;
   start_encoder(enc_left); start_encoder(enc_right);
   Wire.begin(PIN_SDA, PIN_SCL, 400000); Wire.setTimeOut(4); imu_start();
   SPI.begin(PIN_OLED_CLK, -1, PIN_OLED_DATA, -1); screen.begin();
@@ -244,7 +253,7 @@ void loop() {
     next_draw = now + 200; Brain b = look(); char s[24];
     screen.clearBuffer(); screen.setFont(u8g2_font_helvB12_tf); screen.drawStr(0, 16, say(b));
     screen.setFont(u8g2_font_helvR10_tf); snprintf(s, sizeof s, "Tilt %.1f", b.tilt * RAD_TO_DEG); screen.drawStr(0, 38, s);
-    snprintf(s, sizeof s, "%.1f V  %s", volts, b.mode == MODE_CNN ? "CNN" : "PID"); screen.drawStr(0, 58, s); screen.sendBuffer();
+    snprintf(s, sizeof s, "%.1f V  %s", volts, mode_name(b.mode)); screen.drawStr(0, 58, s); screen.sendBuffer();
     if (b.running) neopixelWrite(PIN_LIGHT, 0, 24, 8); else if (b.armed) neopixelWrite(PIN_LIGHT, 24, 14, 0); else neopixelWrite(PIN_LIGHT, 0, 6, 16);
   }
 }

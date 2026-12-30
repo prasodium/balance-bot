@@ -15,7 +15,7 @@ struct Readings {
 struct Gains { float kp, ki, kd, k_pos, k_speed; };
 struct Motors { float left, right; };    // -1 to 1, where 1 means 6 V on average
 
-enum Mode { MODE_PID = 0, MODE_CNN = 1 };
+enum Mode { MODE_PID = 0, MODE_CNN = 1, MODE_CAR = 2 };     // MODE_CAR: an ordinary car on two casters, no balancing
 
 struct Brain {
   // Set from outside
@@ -42,11 +42,13 @@ struct Brain {
   float last_left, last_right, wheel_left, wheel_right;     // encoder counts, and each wheel's own speed in m/s
   float stuck_left, stuck_right;                            // s that each wheel has been blocked
   float away_time;       // s that it has been running away
+  float car_left, car_right;                                // car: the extra power each wheel has needed so far
   float hist[5][16];     // what the CNN sees: 5 signals, last 16 readings
 };
 
 void brain_init(Brain &b);                               // once, at switch-on
 void brain_reset(Brain &b);                              // forget the past, start from here
+bool brain_set_mode(Brain &b, int mode);                 // false: refused. It must be stopped to change between balancing and car
 Motors brain_step(Brain &b, const Readings &r);          // call every DT seconds
 
 // The three parts of brain_step, which the trainer calls one by one

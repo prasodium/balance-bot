@@ -14,8 +14,8 @@ def replay(path, mode):
 
 
 if __name__ == "__main__":
-    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter); p.add_argument("log"); p.add_argument("--mode", choices=["pid", "cnn"], default="pid"); a = p.parse_args()
-    d, tilt, cmd = replay(a.log, brain.CNN if a.mode == "cnn" else brain.PID); old = (d["left"] + d["right"]) / 2
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter); p.add_argument("log"); p.add_argument("--mode", choices=["pid", "cnn", "car"], default="pid"); a = p.parse_args()
+    d, tilt, cmd = replay(a.log, {"pid": brain.PID, "cnn": brain.CNN, "car": brain.CAR}[a.mode]); old = (d["left"] + d["right"]) / 2
     print(f"{len(cmd)} readings, {d['t'][-1]-d['t'][0]:.1f} s. The command now differs from the logged one by {np.abs(cmd-old).mean():.3f} on average, {np.abs(cmd-old).max():.3f} at most.")
     import matplotlib; matplotlib.use("Agg"); import matplotlib.pyplot as plt
     f, ax = plt.subplots(2, 1, sharex=True, figsize=(10, 6)); ax[0].plot(d["t"], tilt, color="#1f7a8c"); ax[0].set_ylabel("tilt (degrees)")

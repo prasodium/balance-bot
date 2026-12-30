@@ -39,7 +39,7 @@ dl { display: grid; grid-template-columns: 1fr auto; gap: 3px 12px; margin: 0; }
   <button class="main wide" id="switch">Switch on</button>
   <div class="row"><button id="nudge">Nudge</button><button id="shove">Shove</button></div>
   <div class="row"><button id="restart">Restart</button><button id="robot">New robot</button></div>
-  <div class="row"><button data-mode="pid">PID</button><button data-mode="cnn">CNN</button></div>
+  <div class="row"><button data-mode="pid">PID</button><button data-mode="cnn">CNN</button><button data-mode="car">Car</button></div>
   <label><input type="checkbox" id="paws" checked> Paws on</label>
   <dl>
     <dt id="triesname">Try</dt><dd id="tries">0</dd>
@@ -98,9 +98,9 @@ function stl(buffer) {
 }
 const load = async name => stl(await (await fetch("/meshes/" + name)).arrayBuffer());
 const facts = await (await fetch("/robot")).json();
-const bot = new THREE.Group(); room.add(bot); let paws; const wheels = [];
+const bot = new THREE.Group(); room.add(bot); let paws, casters; const wheels = [];
 await Promise.all(facts.look.map(async ([file, color]) => {
-  const m = add(await load(file), paint(color, { roughness: .6 }), 0, 0, -facts.wheel, bot); if (file == "bumpers.stl") paws = m;
+  const m = add(await load(file), paint(color, { roughness: .6 }), 0, 0, -facts.wheel, bot); if (file == "bumpers.stl") paws = m; if (file == "casters.stl") casters = m;
 }));
 const tyre = await load("wheel.stl");
 for (const s of [1, -1]) { // left, right
@@ -125,18 +125,18 @@ for (const s of [1, -1]) {
 let last = new THREE.Vector3(), moved = new THREE.Vector3(), scene;
 function show(s) {
   now = s; const q = s.q; bot.position.set(q[0], q[1], q[2]); bot.quaternion.set(q[4], q[5], q[6], q[3]);
-  wheels[0].rotation.y = q[7] + q[8]; wheels[1].rotation.y = q[9] + q[10]; if (paws) paws.visible = s.paws;
+  wheels[0].rotation.y = q[7] + q[8]; wheels[1].rotation.y = q[9] + q[10]; if (paws) paws.visible = s.paws; if (casters) casters.visible = s.mode == "car";
   const drive = s.scene == "drive"; teddy.visible = drive; $("phone").hidden = !drive;
   if (s.scene != scene) { scene = s.scene; const [x, y, z] = drive ? [-.15, -1.25, .55] : [.45, -.3, .2]; orbit.target.set(q[0] + (drive ? .2 : 0), q[1], .055); cam.position.set(q[0] + x, q[1] + y, z); }
   else { moved.set(q[0], q[1], 0).sub(last); orbit.target.add(moved); cam.position.add(moved); }
   last.set(q[0], q[1], 0); sun.target.position.copy(last); sun.position.set(q[0] + .5, q[1] - .5, 1.4);
   for (const b of document.querySelectorAll("[data-scene]")) b.setAttribute("aria-pressed", b.dataset.scene == s.scene);
   for (const b of document.querySelectorAll("[data-mode]")) b.setAttribute("aria-pressed", b.dataset.mode == s.mode);
-  $("switch").textContent = s.on ? "Switch off" : "Switch on"; $("paws").checked = s.paws;
+  $("switch").textContent = s.on ? "Switch off" : "Switch on"; $("paws").checked = s.paws; $("paws").disabled = s.mode == "car";
   $("tries").textContent = s.tries; $("skill").textContent = Math.round(s.skill * 100) + "%"; for (const i of ["tries", "triesname", "skill", "skillname"]) $(i).hidden = drive;
   $("tilt").textContent = s.tilt.toFixed(1) + "°"; $("speed").textContent = s.speed + " cm/s"; $("moved").textContent = s.moved + " cm";
   $("gap").textContent = s.gap < 0 ? "Nothing in front" : s.gap + " cm in front" + (s.stop ? ": stop" : "");
-  $("about").textContent = drive ? "Hold a button, or use the arrow keys. It should stop before it reaches the teddy." : "A demonstration: it starts with weak settings and gets stronger with each try. To really train the CNN, run train.py.";
+  $("about").textContent = s.mode == "car" ? "An ordinary car: two casters hold it up and nothing balances. Hold a button, or use the arrow keys." : drive ? "Hold a button, or use the arrow keys. It should stop before it reaches the teddy." : "A demonstration: it starts with weak settings and gets stronger with each try. To really train the CNN, run train.py.";
   $("note").textContent = s.note;
   write(!s.on ? "" : drive ? (s.stop ? "STOP" : s.gap < 0 ? "-- cm" : s.gap + " cm") : s.steady ? "BALANCED" : "TRY " + s.tries);
 }
