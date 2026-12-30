@@ -2,6 +2,8 @@
 
 A small two-wheel robot that balances itself, with an ESP32-S3, two N20 encoder motors and an MPU6050. A PID controller balances it, and a small neural network (CNN, 953 numbers) learns in simulation to do better.
 
+**See her in 3D and take her apart: https://prasodium.github.io/balance-bot-site/**
+
 ![The robot](design/pictures/robot.png)
 
 > **Status: draft.** Nobody has built this robot yet. The 3D files, building guide, program and simulator all use the same newest design: black and white, with paws, a bow, a 1.3 inch display and 44 mm wheels. Measure your own parts before you print (see [design/README.md](design/README.md)), and have someone qualified check the design, above all the battery wiring, before you use it.
