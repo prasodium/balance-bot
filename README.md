@@ -155,3 +155,9 @@ The firmware compiles for the ESP32-S3, but it hasn't run on a real robot.
 It gives the brain the same raw readings the real sensors give: noisy gyro and accelerometer, whole encoder counts and a slightly wrong balance point. Each simulated robot also differs a little in weight, motor strength, friction, battery, gear play and delay, so the code can't rely on perfect parts.
 
 It still isn't your robot. Its weight comes from the 3D design, and its motor figures are typical ones, not yours. Expect to correct [a few figures](docs/match-your-robot.md) and tune again. It doesn't simulate Wi-Fi, the display or the program in `main.cpp`. The page in `tryit.py` imitates the distance sensor in a simple way.
+
+## License
+
+Open source under the [MIT license](LICENSE): the 3D files, wiring, program, simulator and guides. You can use, change, share and sell them, as long as you keep the copyright and license text with them. They come with no warranty.
+
+three.js in `simulator/web/` is by its own authors, under [its own MIT license](simulator/web/three-LICENSE.txt).
