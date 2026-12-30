@@ -10,14 +10,16 @@ These pin numbers were chosen for a common ESP32-S3 board. **I couldn't check th
 |---|---|
 | Battery holder + | **3 A fuse**, right at the holder, then protection board `B+` |
 | Battery holder - | Protection board `B-` |
-| Metal link between the two cells | **0.5 A fuse**, right at the holder, then protection board `BM` |
+| Metal link between the two cells | Protection board `BM`, with a short, fully covered wire |
 | Protection board `P+` | Switch, then `BAT+` |
 | `BAT+` | Converter `IN+`, driver `VM`, capacitor + |
 | Protection board `P-` | `GND` (every GND is joined) |
 | Converter `OUT+` (set to 5.0 V first) | ESP32 `5V`, distance sensor `VCC`, light `5V` |
 | ESP32 `3V3` | Driver `VCC`, MPU6050 `VCC`, display `VCC`, both encoders' `VCC` |
 
-The holder's wires are live whenever cells are in, even switched off, and each fuse only protects the part after it. Keep the wire before the fuse short and sleeved. Never replace a fuse with plain wire or a bigger one.
+The holder's wires are live whenever cells are in, even switched off, and the 3 A fuse only protects the red wire after it. Keep the wire before the fuse short and sleeved. Never replace a fuse with plain wire or a bigger one.
+
+The middle wire has no fuse of its own. Keep it short, cover all of it with heat-shrink tube, and never let its bare end touch another wire.
 
 **Display: go by the names printed on its board.** Some 1.3 inch boards have `GND` and `VCC` the other way round, and swapping them can destroy it.
 

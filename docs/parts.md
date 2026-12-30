@@ -15,7 +15,6 @@
 | 18650 cell, same type, from a known brand | 2 | Together about 8.4 V when full |
 | Holder for two 18650 cells side by side | 1 | |
 | **3 A slow-blow fuse** with wire ends, 125 V | 1 | In the holder's red wire. For example Littelfuse 0473003 |
-| **0.5 A slow-blow fuse** with wire ends, 125 V | 1 | In the holder's middle wire. For example Littelfuse 0473.500 |
 | **Resettable fuse**, holds 0.2 A, trips at 0.4 A | 2 | One in each motor's M1 wire |
 | 2S protection board | 1 | |
 | Buck converter (MP1584EN), set to 5.0 V | 1 | |

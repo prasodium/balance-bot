@@ -33,7 +33,6 @@ assembly "Self-balancing robot" {
   use protection = part("protection.part")
   use holder = part("holder.part")
   use fuse_main = part("fuse_main.part")
-  use fuse_middle = part("fuse_middle.part")
   use motor_fuses = part("motor_fuse.part", copies: 2)
   use cell = part("cell.part", copies: 2)
   // why: the owner wants one kind of screw everywhere, M3 x 8 mm with a nut
@@ -86,9 +85,8 @@ assembly "Self-balancing robot" {
   joint holder_place = fixed(body.o, holder.o, same_way: true, offset_a: place(origin: [0, body.holder_y, body.floor_z], z: [0, 0, 1], x: [1, 0, 0]))
   joint cell_0 = fixed(holder.o, cell[0].o, same_way: true, offset_a: place(origin: [0, -holder.cell_gap / 2, 11 mm], z: [0, 0, 1], x: [1, 0, 0]))
   joint cell_1 = fixed(holder.o, cell[1].o, same_way: true, offset_a: place(origin: [0, holder.cell_gap / 2, 11 mm], z: [0, 0, 1], x: [1, 0, 0]))
-  // Fuses in the holder's red and middle wires, tied under the upper floor
+  // Fuse in the holder's red wire, tied under the upper floor
   joint fuse_main_place = fixed(body.o, fuse_main.o, same_way: true, offset_a: place(origin: [12 mm, body.holder_y + 0.5 mm, body.z0 - 2 mm], z: [0, 0, 1], x: [1, 0, 0]))
-  joint fuse_middle_place = fixed(body.o, fuse_middle.o, same_way: true, offset_a: place(origin: [-12 mm, body.holder_y + 0.5 mm, body.z0 - 2 mm], z: [0, 0, 1], x: [1, 0, 0]))
   // Every screw is the same: M3 x 8 mm, with a nut
   joint motor_screw_0 = fixed(body.o, motor_screws[0].seat, same_way: true, offset_a: place(origin: [body.clamp_x, body.clamp_y, keel.head_z], z: [0, 0, -1], x: [1, 0, 0]))
   joint motor_nut_0 = fixed(body.o, motor_nuts[0].seat, same_way: true, offset_a: place(origin: [body.clamp_x, body.clamp_y, body.top - body.nut_seat], z: [0, 0, 1], x: [1, 0, 0]))

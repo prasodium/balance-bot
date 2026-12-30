@@ -19,15 +19,14 @@ This is the **Build it** tab of the [3D design](https://claude.ai/artifact/2vArv
 
 ## Steps
 
-### 1. Put a fuse in two of the holder's wires
+### 1. Put a fuse in the holder's red wire
 
 - Do this first, with no cells in the holder.
-- 3 A fuse: in the red (+) wire, as close to the holder as you can.
-- 0.5 A fuse: in the middle wire, which starts at the metal link that joins the two cells.
-- Hold each fuse's leg with pliers while you solder, so its body stays cool.
-- Cover each fuse and its joints with heat-shrink tube. Mark which is which.
-- Meter on beep: each fuse must beep from end to end.
-- Never replace one with plain wire or a bigger fuse. If one blows, take the cells out and find out why.
+- The 3 A fuse goes in the red (+) wire, as close to the holder as you can.
+- Hold its leg with pliers while you solder, so its body stays cool.
+- Cover the fuse and its joints with heat-shrink tube.
+- Meter on beep: the fuse must beep from end to end.
+- Never replace it with plain wire or a bigger fuse. If it blows, take the cells out and find out why.
 
 ### 2. Set the converter to 5 V
 
@@ -64,7 +63,8 @@ This is the **Build it** tab of the [3D design](https://claude.ai/artifact/2vArv
 - It stands on its long edge at the back. Glue it there, with its bare side toward the back and tape over it.
 - Leave the cells out.
 - Holder red (+), after its 3 A fuse, to B+. Holder black (-) to B-.
-- The middle wire, after its 0.5 A fuse, to BM.
+- The middle wire, from the metal link that joins the two cells, to BM.
+- The middle wire has no fuse of its own. Keep it short, cover all of it with heat-shrink tube, and never let its bare end touch another wire.
 - Cover every joint.
 
 ### 7. Wire the power under the board
@@ -188,8 +188,8 @@ This is the **Build it** tab of the [3D design](https://claude.ai/artifact/2vArv
 - First smooth the edges of the four wire notches with fine sandpaper.
 - Lay each wire in a notch, then through the nearest outer opening. The notches are 8 mm wide and 2.6 mm deep, and there is 2.5 mm of room at each end.
 - Every wire must slide freely when you pull it gently. No wire may lie under the holder outside a notch, or run through the middle, where the strap goes. If your holder's wires come out elsewhere, stop and ask for the notches to be moved.
-- Tie both fuses under the upper floor with cable ties. Keep the wire between holder and fuse short.
-- The holder's wires are live whenever cells are in, even switched off, and the fuses only protect the part after them. Sleeve them in heat-shrink tube and tie them clear of every bolt end and edge.
+- Tie the fuse under the upper floor with cable ties. Keep the wire between holder and fuse short.
+- The holder's wires are live whenever cells are in, even switched off, and the fuse only protects the red wire after it. Sleeve them in heat-shrink tube and tie them clear of every bolt end and edge.
 
 ### 26. Screw on the face
 

@@ -124,12 +124,11 @@
  ],
  "steps": [
   {
-   "title": "Put a fuse in two of the holder's wires",
-   "note": "Do this first, with no cells in the holder.\n3 A fuse: in the red (+) wire, as close to the holder as you can.\n0.5 A fuse: in the middle wire, which starts at the metal link that joins the two cells.\nHold each fuse's leg with pliers while you solder, so its body stays cool.\nCover each fuse and its joints with heat-shrink tube. Mark which is which.\nMeter on beep: each fuse must beep from end to end.\nNever replace one with plain wire or a bigger fuse. If one blows, take the cells out and find out why.",
+   "title": "Put a fuse in the holder's red wire",
+   "note": "Do this first, with no cells in the holder.\nThe 3 A fuse goes in the red (+) wire, as close to the holder as you can.\nHold its leg with pliers while you solder, so its body stays cool.\nCover the fuse and its joints with heat-shrink tube.\nMeter on beep: the fuse must beep from end to end.\nNever replace it with plain wire or a bigger fuse. If it blows, take the cells out and find out why.",
    "show": [
     "holder",
-    "fuse_main",
-    "fuse_middle"
+    "fuse_main"
    ]
   },
   {
@@ -210,7 +209,7 @@
   },
   {
    "title": "Fit the protection board",
-   "note": "It stands on its long edge at the back. Glue it there, with its bare side toward the back and tape over it.\nLeave the cells out.\nHolder red (+), after its 3 A fuse, to B+. Holder black (-) to B-.\nThe middle wire, after its 0.5 A fuse, to BM.\nCover every joint.",
+   "note": "It stands on its long edge at the back. Glue it there, with its bare side toward the back and tape over it.\nLeave the cells out.\nHolder red (+), after its 3 A fuse, to B+. Holder black (-) to B-.\nThe middle wire, from the metal link that joins the two cells, to BM.\nThe middle wire has no fuse of its own. Keep it short, cover all of it with heat-shrink tube, and never let its bare end touch another wire.\nCover every joint.",
    "moves": [
     {
      "add": "protection",
@@ -561,7 +560,7 @@
   },
   {
    "title": "Set the battery holder on top",
-   "note": "It drops between the low ribs. The headband and a strap hold it down later, so it needs no screw.\nFirst smooth the edges of the four wire notches with fine sandpaper.\nLay each wire in a notch, then through the nearest outer opening. The notches are 8 mm wide and {body.tray_t as length} deep, and there is {body.wire_room as length} of room at each end.\nEvery wire must slide freely when you pull it gently. No wire may lie under the holder outside a notch, or run through the middle, where the strap goes. If your holder's wires come out elsewhere, stop and ask for the notches to be moved.\nTie both fuses under the upper floor with cable ties. Keep the wire between holder and fuse short.\nThe holder's wires are live whenever cells are in, even switched off, and the fuses only protect the part after them. Sleeve them in heat-shrink tube and tie them clear of every bolt end and edge.",
+   "note": "It drops between the low ribs. The headband and a strap hold it down later, so it needs no screw.\nFirst smooth the edges of the four wire notches with fine sandpaper.\nLay each wire in a notch, then through the nearest outer opening. The notches are 8 mm wide and {body.tray_t as length} deep, and there is {body.wire_room as length} of room at each end.\nEvery wire must slide freely when you pull it gently. No wire may lie under the holder outside a notch, or run through the middle, where the strap goes. If your holder's wires come out elsewhere, stop and ask for the notches to be moved.\nTie the fuse under the upper floor with cable ties. Keep the wire between holder and fuse short.\nThe holder's wires are live whenever cells are in, even switched off, and the fuse only protects the red wire after it. Sleeve them in heat-shrink tube and tie them clear of every bolt end and edge.",
    "moves": [
     {
      "add": "holder",
@@ -570,8 +569,7 @@
     },
     {
      "add": [
-      "fuse_main",
-      "fuse_middle"
+      "fuse_main"
      ],
      "on": "body",
      "from": "-y"
